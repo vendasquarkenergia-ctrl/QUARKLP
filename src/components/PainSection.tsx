@@ -1,7 +1,10 @@
-import { useState, useMemo } from 'react';
-import { motion } from 'motion/react';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TrendingDown, AlertTriangle, Wallet, Calculator } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const formatCurrencyShort = (value: number) => {
   if (value >= 1_000_000) return `R$ ${(value / 1_000_000).toFixed(1)}M`;
@@ -12,6 +15,42 @@ const formatCurrencyShort = (value: number) => {
 export default function PainSection() {
   const [monthlyBill, setMonthlyBill] = useState(500);
   const [years, setYears] = useState(10);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Animate title
+      gsap.from('.gsap-title', {
+        scrollTrigger: { trigger: sectionRef.current, start: 'top 80%' },
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out'
+      });
+
+      // Animate calculator
+      gsap.from('.gsap-calculator', {
+        scrollTrigger: { trigger: sectionRef.current, start: 'top 60%' },
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        delay: 0.2,
+        ease: 'power3.out'
+      });
+
+      // Animate cards with stagger
+      gsap.from('.gsap-card', {
+        scrollTrigger: { trigger: '.gsap-card-container', start: 'top 85%' },
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: 'power3.out'
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value);
@@ -21,30 +60,16 @@ export default function PainSection() {
     let cumulativeGridTotal = 0;
     let cumulativeSolarTotal = 0;
 
-    // Inflação energética: 4% a.a. (ANEEL histórico)
     const INFLATION = 0.04;
-
-    // Tarifa média nacional cheia (geração + transmissão + distribuição + impostos)
-    // Usada para estimar o consumo em kWh a partir do valor da conta
-    const AVG_FULL_TARIFF = 0.85; // R$/kWh
-
-    // Fio B real (encargo de uso da rede de distribuição - TUSD)
-    const FIO_B_TARIFF = 0.2628; // R$/kWh
-
-    // CIP (Contribuição de Iluminação Pública) - estimativa residencial ~5% da conta
+    const AVG_FULL_TARIFF = 0.85;
+    const FIO_B_TARIFF = 0.2628;
     const CIP_RATE = 0.05;
 
-    // Estimativa de consumo mensal em kWh com base na conta atual
     const estimatedKwh = monthlyBill / AVG_FULL_TARIFF;
-
-    // Conta mensal com solar = (Fio B × kWh) + CIP
-    // O solar elimina o custo de geração, mas o cliente continua usando a rede
     const solarMonthlyBase = (FIO_B_TARIFF * estimatedKwh) + (monthlyBill * CIP_RATE);
 
     for (let i = 0; i <= years; i++) {
-      // Sem solar: conta cresce com inflação energética
       const currentMonthlyGrid = monthlyBill * Math.pow(1 + INFLATION, i);
-      // Com solar: Fio B + CIP também corrigidos pela mesma inflação
       const currentMonthlySolar = solarMonthlyBase * Math.pow(1 + INFLATION, i);
 
       data.push({
@@ -85,15 +110,9 @@ export default function PainSection() {
   ];
 
   return (
-    <section id="pain-section" className="py-16 md:py-32 px-4 md:px-6 bg-transparent relative border-t border-white/[0.02]">
+    <section ref={sectionRef} id="pain-section" className="py-16 md:py-32 px-4 md:px-6 bg-transparent relative border-t border-white/[0.02]">
       <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center mb-12 md:mb-16"
-        >
+        <div className="gsap-title text-center mb-12 md:mb-16">
           <h2 className="text-4xl md:text-[3.5rem] font-bold tracking-tight text-white mb-6 leading-[1.1]">
             Faça as contas de quanto você já{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">perdeu.</span>
@@ -101,16 +120,10 @@ export default function PainSection() {
           <p className="text-base md:text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed font-sans">
             A conta de luz é um aluguel eterno que você paga para a concessionária. Descubra exatamente quanto dinheiro você já deixou na mesa.
           </p>
-        </motion.div>
+        </div>
 
         {/* Calculator Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="max-w-5xl mx-auto bg-white/[0.02] border border-white/[0.05] rounded-[32px] p-5 md:p-10 mb-16 md:mb-24 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl relative overflow-hidden focus-within:border-white/[0.1] transition-colors"
-        >
+        <div className="gsap-calculator max-w-5xl mx-auto bg-white/[0.02] border border-white/[0.05] rounded-[32px] p-5 md:p-10 mb-16 md:mb-24 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl relative overflow-hidden focus-within:border-white/[0.1] transition-colors">
           {/* Subtle top glow line */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-red-500/50 to-transparent" />
 
@@ -274,25 +287,20 @@ export default function PainSection() {
               </ResponsiveContainer>
             </div>
           </div>
-        </motion.div>
+        </div>
 
-        <div className="grid md:grid-cols-3 gap-4 md:gap-6">
+        <div className="grid md:grid-cols-3 gap-4 md:gap-6 gsap-card-container">
           {painCards.map((card, i) => (
-            <motion.div
+            <div
               key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              whileHover={{ y: -8, scale: 1.02 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white/[0.02] border border-white/[0.05] p-5 md:p-10 rounded-3xl md:rounded-[2rem] hover:bg-white/[0.05] hover:border-red-500/20 hover:shadow-[0_0_40px_rgba(239,68,68,0.1)] transition-all duration-300 cursor-default group"
+              className="gsap-card bg-white/[0.02] border border-white/[0.05] p-5 md:p-10 rounded-3xl md:rounded-[2rem] hover:bg-white/[0.05] hover:border-red-500/20 hover:shadow-[0_0_40px_rgba(239,68,68,0.1)] hover:-translate-y-2 hover:scale-[1.02] transition-all duration-300 cursor-default group"
             >
               <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-red-500/10 to-orange-500/5 flex items-center justify-center mb-6 md:mb-8 border border-red-500/20 group-hover:from-red-500/30 transition-all duration-300">
                 {card.icon}
               </div>
               <h3 className="text-xl md:text-2xl font-bold tracking-tight mb-3 md:mb-4 group-hover:text-red-400 transition-colors">{card.title}</h3>
               <p className="text-sm md:text-base text-slate-400 leading-relaxed font-medium">{card.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

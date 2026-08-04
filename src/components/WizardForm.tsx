@@ -134,7 +134,10 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
           <StepProgress currentStep={step} totalSteps={steps.length} />
         )}
 
-        <div className="bg-white/[0.02] border border-white/[0.05] rounded-3xl md:rounded-[2.5rem] p-6 md:p-14 backdrop-blur-xl shadow-2xl relative overflow-hidden min-h-[400px] flex flex-col justify-center">
+        <motion.div
+          layout
+          className="bg-white/[0.02] border border-white/[0.05] rounded-3xl md:rounded-[2.5rem] p-6 md:p-14 backdrop-blur-xl shadow-2xl relative overflow-hidden min-h-[400px] flex flex-col justify-center"
+        >
           {/* Subtle inner glow */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
@@ -248,7 +251,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

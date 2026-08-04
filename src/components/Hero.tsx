@@ -68,11 +68,11 @@ export default function Hero() {
           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
         </motion.div>
 
-        {/* Headline */}
+        {/* Headline - Efeito BlurText (ReactBits) */}
         <motion.h1
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 24, filter: 'blur(12px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="text-4xl sm:text-6xl md:text-[5.5rem] font-bold tracking-tight text-white mb-6 md:mb-8 leading-[1.05] max-w-5xl drop-shadow-2xl"
           style={{ letterSpacing: '-0.03em' }}
         >
@@ -86,9 +86,9 @@ export default function Hero() {
 
         {/* Subtitle */}
         <motion.p
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="text-lg sm:text-xl md:text-2xl text-slate-300 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-lg"
         >
           Assuma hoje o controle e pare de financiar o lucro da concessionária.
@@ -102,20 +102,28 @@ export default function Hero() {
           transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
         >
+          {/* Uiverse Premium Button - Shimmer/Glow border */}
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => document.getElementById('wizard-form')?.scrollIntoView({ behavior: 'smooth' })}
-            className="group relative flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 bg-white text-quark-darker font-bold text-base md:text-lg rounded-full overflow-hidden cursor-pointer shadow-xl"
+            className="group relative flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 font-bold text-base md:text-lg rounded-full overflow-hidden cursor-pointer shadow-[0_0_40px_-10px_rgba(0,210,106,0.5)]"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-quark-green/20 to-quark-yellow/20 opacity-0 group-hover:opacity-100 transition-opacity" />
-            <span className="relative z-10">Simular Economia Agora</span>
-            <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
+            {/* Fundo giratório para a borda brilhante */}
+            <div className="absolute top-1/2 left-1/2 w-[200%] h-[200%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0%,#00D26A_25%,#FACC15_50%,transparent_100%)] animate-[spin_3s_linear_infinite] z-0" />
+            
+            {/* Núcleo do botão (escuro) */}
+            <div className="absolute inset-[2px] bg-quark-darker rounded-full z-0 transition-colors group-hover:bg-[#061118]" />
+            
+            <span className="relative z-10 text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-quark-green group-hover:to-quark-yellow transition-all duration-300">
+              Simular Economia Agora
+            </span>
+            <ArrowRight className="w-5 h-5 relative z-10 text-white group-hover:text-quark-yellow group-hover:translate-x-1 transition-all duration-300" />
           </motion.button>
 
           <button
             onClick={() => document.getElementById('pain-section')?.scrollIntoView({ behavior: 'smooth' })}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 bg-white/5 backdrop-blur-md border border-white/20 text-white font-medium text-base md:text-lg rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+            className="group flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 bg-transparent border border-white/20 text-white font-medium text-base md:text-lg rounded-full hover:bg-white/10 hover:border-white/30 transition-all duration-300 cursor-pointer"
           >
             Ver como funciona
           </button>
