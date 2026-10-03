@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { TrendingDown, AlertTriangle, Wallet, Calculator } from 'lucide-react';
+import { TrendingDown, AlertTriangle, Wallet, Calculator, ShieldCheck } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -117,19 +117,19 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
 
   const painCards = [
     {
-      icon: <TrendingDown className="w-7 h-7 text-red-400" />,
-      title: 'Inflação Energética',
-      desc: 'A tarifa sobe muito acima da inflação todos os anos. A conta de luz é a única despesa que você tem certeza que vai piorar.',
+      icon: <ShieldCheck className="w-7 h-7 text-quark-green" />,
+      title: 'Garantia Anti-Fantasma',
+      desc: 'No mercado solar, o amadorismo custa caro. Temos histórico sólido, engenharia própria e Portal do Cliente 24/7 para você nunca ficar desamparado.',
     },
     {
-      icon: <Wallet className="w-7 h-7 text-red-400" />,
-      title: 'Dinheiro Queimado',
-      desc: 'Pagar conta de luz é como pagar aluguel. O dinheiro vai embora todos os meses e você não constrói nenhum patrimônio.',
+      icon: <ShieldCheck className="w-7 h-7 text-quark-green" />,
+      title: 'Zero Risco Estrutural',
+      desc: 'Adeus vazamentos e dor de cabeça. Nossa engenharia assume responsabilidade técnica formal (ART) e aplicamos protocolos rígidos de fixação e impermeabilização.',
     },
     {
-      icon: <AlertTriangle className="w-7 h-7 text-red-400" />,
-      title: 'Refém do Sistema',
-      desc: 'Bandeiras tarifárias, taxas extras e apagões. Você paga absurdamente caro por um serviço sobre o qual não tem controle.',
+      icon: <ShieldCheck className="w-7 h-7 text-quark-green" />,
+      title: 'Blindagem Regulatória',
+      desc: 'Com a Lei 14.300, fazer conta errada dá prejuízo. Entregamos a engenharia financeira exata e blindamos você de cobranças indevidas da concessionária.',
     },
   ];
 
@@ -360,12 +360,12 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
           {painCards.map((card, i) => (
             <div
               key={i}
-              className="gsap-card bg-white/[0.02] border border-white/[0.05] p-5 md:p-10 rounded-3xl md:rounded-[2rem] hover:bg-white/[0.05] hover:border-red-500/20 hover:shadow-[0_0_40px_rgba(239,68,68,0.1)] hover:-translate-y-2 hover:scale-[1.02] transition-all duration-300 cursor-default group"
+              className="gsap-card bg-white/[0.02] border border-white/[0.05] p-5 md:p-10 rounded-3xl md:rounded-[2rem] hover:bg-white/[0.05] hover:border-quark-green/20 hover:shadow-[0_0_40px_rgba(0,210,106,0.1)] hover:-translate-y-2 hover:scale-[1.02] transition-all duration-300 cursor-default group"
             >
-              <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-red-500/10 to-orange-500/5 flex items-center justify-center mb-6 md:mb-8 border border-red-500/20 group-hover:from-red-500/30 transition-all duration-300">
+              <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-quark-green/10 to-emerald-500/5 flex items-center justify-center mb-6 md:mb-8 border border-quark-green/20 group-hover:from-quark-green/30 transition-all duration-300">
                 {card.icon}
               </div>
-              <h3 className="text-xl md:text-2xl font-bold tracking-tight mb-3 md:mb-4 group-hover:text-red-400 transition-colors">{card.title}</h3>
+              <h3 className="text-xl md:text-2xl font-bold tracking-tight mb-3 md:mb-4 group-hover:text-quark-green transition-colors">{card.title}</h3>
               <p className="text-sm md:text-base text-slate-400 leading-relaxed font-medium">{card.desc}</p>
             </div>
           ))}

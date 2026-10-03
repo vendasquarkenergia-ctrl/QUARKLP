@@ -25,18 +25,14 @@ export default function ThankYou() {
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">Simulação Desbloqueada!</h1>
 
           <p className="text-xl text-slate-400 mb-10 leading-relaxed font-sans">
-            Sua estimativa de economia foi calculada e está disponível logo acima. Em paralelo, nossa equipe de engenharia já está preparando seu estudo de viabilidade oficial.
+            Sua estimativa de economia foi calculada e está disponível logo acima.
           </p>
 
-          <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/5 border border-amber-500/20 rounded-3xl p-8 mb-12 relative overflow-hidden text-left flex gap-6 items-start shadow-lg">
-            <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-amber-400 to-orange-500" />
-            <AlertCircle className="w-8 h-8 text-amber-500 shrink-0 mt-1" />
-            <div>
-              <h4 className="text-lg font-bold text-amber-400 mb-2">Atenção ao seu WhatsApp</h4>
-              <p className="text-amber-500/80 font-medium leading-relaxed font-sans">
-                Nossa diretoria de engenharia acaba de receber os parâmetros do seu projeto. Devido à alta demanda técnica, nosso contato é imediato para garantir sua vaga nas condições especiais de estruturação deste mês.
-              </p>
-            </div>
+          <div className="bg-white/[0.02] border border-white/10 rounded-3xl p-8 mb-12 relative overflow-hidden text-center flex flex-col items-center gap-4 shadow-lg">
+            <h4 className="text-xl font-bold text-white">Fique atento ao seu WhatsApp</h4>
+            <p className="text-slate-400 font-medium leading-relaxed font-sans max-w-lg">
+              Nossa equipe de especialistas já recebeu seus dados e entrará em contato em instantes para apresentar seu estudo de viabilidade.
+            </p>
           </div>
 
           <div className="space-y-4">
@@ -49,7 +45,7 @@ export default function ThankYou() {
               className="flex items-center justify-center gap-3 w-full md:w-auto mx-auto px-10 py-5 rounded-2xl bg-[#25D366] text-white font-bold text-lg hover:bg-[#20bd5a] hover:shadow-[0_0_30px_rgba(37,211,102,0.3)] transition-all"
             >
               <MessageCircle className="w-6 h-6" />
-              Falar com a Diretoria Agora
+              Falar com um Especialista Agora
             </a>
 
             <a

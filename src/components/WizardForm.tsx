@@ -71,7 +71,8 @@ Fatura Média: R$ ${formData.bill || '0'}
 Telhado: ${formData.roofType || 'Não informado'}
 Aumento de Consumo: ${formData.consumptionIncrease || 'Não informado'}
 Impacto Financeiro (Dor): ${formData.implication || 'Não informado'}
-Critérios Decisivos (Expectativa): ${formData.needPayoff || 'Não informado'}`,
+Critérios Decisivos (Expectativa): ${formData.needPayoff || 'Não informado'}
+Observação: ${formData.observation || 'Nenhuma'}`,
           timestamp: new Date().toISOString(),
           author: 'Landing Page'
         }]
@@ -126,15 +127,33 @@ Critérios Decisivos (Expectativa): ${formData.needPayoff || 'Não informado'}`,
     },
     {
       id: 'implication',
-      question: 'Sob a perspectiva financeira, qual o principal impacto negativo que as atuais faturas de energia causam no seu fluxo de caixa?',
-      type: 'textarea',
-      placeholder: 'Ex: O valor das taxas e a imprevisibilidade de aumentos constantes...',
+      question: 'Qual é o principal impacto financeiro que você busca resolver hoje?',
+      type: 'choice',
+      options: [
+        'Trocar o dinheiro jogado na Equatorial pela parcela da minha própria usina',
+        'Ligar o ar-condicionado sem medo do valor da conta no final do mês',
+        'Reduzir os custos fixos da minha empresa para aumentar o lucro líquido',
+        'Preparar minha residência/empresa para carregar veículo elétrico'
+      ],
+      onSelect: (val: string) => {
+        updateData('implication', val);
+        nextStep();
+      },
     },
     {
       id: 'needPayoff',
-      question: 'Ao considerar a Quark Energia como sua parceira tecnológica, quais são os critérios decisivos para você fechar este projeto conosco?',
-      type: 'textarea',
-      placeholder: 'Ex: Garantia, equipamentos Tier 1, rápida instalação...',
+      question: 'O que é mais decisivo para você fechar com uma empresa de engenharia?',
+      type: 'choice',
+      options: [
+        'Segurança e garantia real de que a empresa não vai sumir em 2 anos',
+        'Condições facilitadas de pagamento (18x sem juros no cartão ou financiamento)',
+        'Equipamentos de altíssima qualidade (Tier 1) e instalação sem risco de vazamento',
+        'Pós-venda ativo com manutenção e monitoramento contínuo'
+      ],
+      onSelect: (val: string) => {
+        updateData('needPayoff', val);
+        nextStep();
+      },
     },
     {
       id: 'contact',
@@ -375,6 +394,13 @@ Critérios Decisivos (Expectativa): ${formData.needPayoff || 'Não informado'}`,
                         placeholder="WhatsApp (ex: 11 99999-9999)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Alguma observação sobre seu telhado ou negócio? (Opcional)"
+                        value={formData.observation || ''}
+                        onChange={(e) => updateData('observation', e.target.value)}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
                       />
                     </div>

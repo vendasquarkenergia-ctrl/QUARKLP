@@ -63,7 +63,7 @@ export default function Hero() {
         >
           <div className="w-2 h-2 rounded-full bg-quark-yellow animate-pulse" />
           <span className="text-[11px] md:text-[13px] font-medium text-slate-200 group-hover:text-white transition-colors">
-            Conheça o novo padrão de energia solar
+            Bancabilidade AAA e Engenharia Turnkey
           </span>
           <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
         </motion.div>
@@ -91,7 +91,7 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="text-lg sm:text-xl md:text-2xl text-slate-300 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-lg"
         >
-          Assuma o controle do seu patrimônio. Transforme o que você queima pagando a concessionária em um ativo que gera lucro limpo, com a tecnologia de alta performance da Quark.
+          Engenharia financeira e equipamentos Tier 1 para quem não tem tempo a perder. Substitua o dinheiro pago à concessionária pela parcela da sua usina em até 18x sem juros. Solução turnkey completa e sem dor de cabeça.
         </motion.p>
 
         {/* CTAs */}

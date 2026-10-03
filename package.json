@@ -38,5 +38,13 @@
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
+  },
+  "lavamoat": {
+    "allowScripts": {
+      "@google/genai>protobufjs#7.6.6": false,
+      "better-sqlite3#12.6.2": false,
+      "tsx>esbuild#0.27.3": false,
+      "vite>esbuild#0.25.12": false
+    }
   }
 }
