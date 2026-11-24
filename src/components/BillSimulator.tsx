@@ -1,0 +1,262 @@
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, Building2, CheckCircle2, FileUp, Gauge, Keyboard, Loader2, Lock, Receipt, Sun, Zap } from 'lucide-react';
+import { formatPhone } from '../lib/utils';
+import { WHATSAPP_URL } from '../lib/constants';
+
+const MAX_PDF = 3 * 1024 * 1024;
+const MAX_IMAGE_SIDE = 2000;
+
+interface Bill {
+  consumption_kwh: number;
+  amount_brl: number | null;
+  utility_company: string;
+  consumer_class: string;
+  reference_month: string;
+}
+interface Estimate {
+  kwp: number;
+  modules: number;
+  area_m2: number;
+  generation_kwh: number;
+  bill_before: number;
+  bill_after: number;
+  monthly_savings: number;
+}
+type Step = 'inicio' | 'manual' | 'resultado' | 'pronto';
+
+const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const int = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+const toNumber = (s: string) => Number(s.replace(/\./g, '').replace(',', '.'));
+
+const readDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+
+// Fotos de celular passam de 3 MB fácil (e HEIC não é lido por todo servidor): reduz e converte para JPEG no próprio navegador.
+async function imageToJpeg(file: File) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.85));
+  if (!blob) throw new Error('imagem');
+  return readDataUrl(blob);
+}
+
+async function api<T>(body: Record<string, unknown>): Promise<T> {
+  const res = await fetch('/api/fatura', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) throw new Error(data.error || 'Não conseguimos processar agora. Tente de novo.');
+  return data as T;
+}
+
+export default function BillSimulator() {
+  const input = useRef<HTMLInputElement>(null);
+  const [step, setStep] = useState<Step>('inicio');
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [manual, setManual] = useState({ consumption: '', amount: '' });
+  const [result, setResult] = useState<{ capture_id: string; bill: Bill; estimate: Estimate } | null>(null);
+  const [form, setForm] = useState({ name: '', phone: '', city: '', website: '' });
+
+  const go = (s: Step) => {
+    setError('');
+    setStep(s);
+    document.getElementById('fatura')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const start = async (body: Record<string, unknown>) => {
+    setBusy(true);
+    setError('');
+    try {
+      setResult(await api({ ...body, consent }));
+      go('resultado');
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const upload = async (file?: File) => {
+    if (input.current) input.current.value = '';
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (isPdf && file.size > MAX_PDF) return setError('PDF acima de 3 MB. Envie o PDF original da distribuidora ou uma foto.');
+    let data: string;
+    try {
+      data = isPdf ? await readDataUrl(file) : await imageToJpeg(file);
+    } catch {
+      return setError('Não conseguimos abrir esse arquivo. Envie um PDF ou uma foto em JPG ou PNG.');
+    }
+    start({ action: 'ler', file: data, mimeType: isPdf ? 'application/pdf' : 'image/jpeg' });
+  };
+
+  const submitManual = (e: React.FormEvent) => {
+    e.preventDefault();
+    start({ action: 'manual', consumption_kwh: toNumber(manual.consumption), amount_brl: manual.amount ? toNumber(manual.amount) : null });
+  };
+
+  const submitLead = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!result) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api({ action: 'lead', capture_id: result.capture_id, ...form });
+      go('pronto');
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const card = 'bg-white/[0.02] border border-white/[0.05] rounded-3xl md:rounded-[2.5rem] p-6 md:p-12 backdrop-blur-xl shadow-2xl';
+  const field = 'w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-5 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all text-white placeholder:text-slate-500';
+  const primary = 'w-full flex items-center justify-center gap-2 rounded-2xl bg-quark-green text-quark-darker font-semibold text-lg py-4 md:py-5 hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
+
+  const est = result?.estimate;
+  const bill = result?.bill;
+
+  return (
+    <section id="fatura" className="py-16 md:py-28 px-4 md:px-6 border-t border-white/[0.02] scroll-mt-20">
+      <div className="max-w-3xl mx-auto">
+        <p className="text-quark-green font-mono text-xs md:text-sm uppercase tracking-[0.2em] mb-3">Simulação pela sua conta de luz</p>
+        <h2 className="font-heading text-3xl md:text-5xl font-semibold tracking-tight leading-tight mb-4">Descubra o sistema ideal e quanto você economiza</h2>
+        <p className="text-slate-400 text-base md:text-lg mb-8 md:mb-12">
+          Envie a foto ou o PDF da sua fatura (ou digite o consumo) e veja na hora o sistema indicado e a economia estimada: redução de até 95% na conta.
+        </p>
+
+        <div className={card}>
+          <AnimatePresence mode="wait">
+            <motion.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
+              {(step === 'inicio' || step === 'manual') && (
+                <>
+                  <label className="flex items-start gap-3 text-sm md:text-base text-slate-300 leading-snug mb-6 cursor-pointer">
+                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#00D26A]" />
+                    <span>
+                      Autorizo a Quark Energia a usar os dados da minha conta de luz para esta simulação e a guardá-los, com acesso restrito à equipe, para preparar minha proposta, conforme a LGPD.
+                    </span>
+                  </label>
+                </>
+              )}
+
+              {step === 'inicio' && (
+                <div className="grid gap-3 md:gap-4">
+                  <input ref={input} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
+                  <button type="button" disabled={!consent || busy} onClick={() => input.current?.click()} className="flex items-center gap-4 w-full p-5 md:p-6 rounded-2xl border border-quark-green/30 bg-quark-green/[0.06] hover:bg-quark-green/[0.1] transition text-left disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    {busy ? <Loader2 className="w-8 h-8 text-quark-green animate-spin shrink-0" /> : <FileUp className="w-8 h-8 text-quark-green shrink-0" />}
+                    <span>
+                      <span className="block text-lg md:text-xl font-medium">{busy ? 'Lendo sua fatura…' : 'Enviar foto ou PDF da fatura'}</span>
+                      <span className="block text-sm text-slate-400">Lemos consumo, valor, distribuidora e classe automaticamente</span>
+                    </span>
+                  </button>
+                  <button type="button" disabled={!consent || busy} onClick={() => go('manual')} className="flex items-center gap-4 w-full p-5 md:p-6 rounded-2xl border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] transition text-left disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    <Keyboard className="w-8 h-8 text-slate-300 shrink-0" />
+                    <span>
+                      <span className="block text-lg md:text-xl font-medium">Prefiro digitar meu consumo</span>
+                      <span className="block text-sm text-slate-400">Consumo em kWh e valor da conta</span>
+                    </span>
+                  </button>
+                  {!consent && <p className="text-sm text-slate-500">Marque a autorização acima para continuar.</p>}
+                </div>
+              )}
+
+              {step === 'manual' && (
+                <form onSubmit={submitManual} className="grid gap-4">
+                  <label className="grid gap-2">
+                    <span className="text-slate-300">Consumo mensal (kWh)</span>
+                    <input required inputMode="numeric" placeholder="Ex.: 650" value={manual.consumption} onChange={(e) => setManual({ ...manual, consumption: e.target.value.replace(/[^\d.,]/g, '') })} className={field} />
+                  </label>
+                  <label className="grid gap-2">
+                    <span className="text-slate-300">Valor da conta (R$) <span className="text-slate-500">opcional</span></span>
+                    <input inputMode="decimal" placeholder="Ex.: 720,00" value={manual.amount} onChange={(e) => setManual({ ...manual, amount: e.target.value.replace(/[^\d.,]/g, '') })} className={field} />
+                  </label>
+                  <div className="flex gap-3">
+                    <button type="button" onClick={() => go('inicio')} className="px-5 rounded-2xl border border-white/10 text-slate-300 hover:bg-white/[0.04] cursor-pointer" aria-label="Voltar">
+                      <ArrowLeft className="w-5 h-5" />
+                    </button>
+                    <button type="submit" disabled={!consent || busy} className={primary}>
+                      {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : null} Ver minha economia
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {(step === 'resultado' || step === 'pronto') && est && bill && (
+                <div className="grid gap-6">
+                  {step === 'pronto' && (
+                    <div className="flex items-center gap-3 text-quark-green">
+                      <CheckCircle2 className="w-7 h-7 shrink-0" />
+                      <p className="text-lg md:text-xl font-medium">Recebemos! Um especialista vai te chamar no WhatsApp com a proposta.</p>
+                    </div>
+                  )}
+                  <div className="rounded-2xl bg-gradient-to-br from-quark-green/15 to-transparent border border-quark-green/20 p-6 text-center">
+                    <p className="text-sm uppercase tracking-widest text-quark-green font-mono">Economia estimada</p>
+                    <p className="font-heading text-5xl md:text-6xl font-semibold mt-2">{brl(est.monthly_savings)}</p>
+                    <p className="text-slate-400 mt-1">por mês · conta de {brl(est.bill_before)} para cerca de {brl(est.bill_after)}</p>
+                    <p className="text-xs text-slate-500 mt-3">Taxa mínima, iluminação pública e Fio B continuam na conta.</p>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <Info icon={<Zap />} title={`${int(bill.consumption_kwh)} kWh/mês`} sub={`Consumo${bill.reference_month ? ` · ref. ${bill.reference_month}` : ''}`} />
+                    {bill.amount_brl != null && <Info icon={<Receipt />} title={brl(bill.amount_brl)} sub="Valor da conta" />}
+                    {bill.utility_company && <Info icon={<Building2 />} title={bill.utility_company} sub={bill.consumer_class ? `Classe ${bill.consumer_class}` : 'Distribuidora'} />}
+                    <Info icon={<Sun />} title={`${int(est.kwp)} kWp · ${est.modules} módulos`} sub={`Sistema indicado · cerca de ${est.area_m2} m²`} />
+                    <Info icon={<Gauge />} title={`${int(est.generation_kwh)} kWh/mês`} sub="Geração estimada" />
+                  </div>
+
+                  {step === 'resultado' ? (
+                    <form onSubmit={submitLead} className="grid gap-3">
+                      <p className="text-lg font-medium mt-2">Receba a proposta completa no WhatsApp</p>
+                      <input required minLength={2} autoComplete="name" placeholder="Seu nome" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={field} />
+                      <input required type="tel" inputMode="tel" autoComplete="tel" placeholder="WhatsApp com DDD" value={form.phone} onChange={(e) => setForm({ ...form, phone: formatPhone(e.target.value) })} className={field} />
+                      <input required minLength={2} autoComplete="address-level2" placeholder="Sua cidade" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={field} />
+                      <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
+                      <button type="submit" disabled={busy} className={primary}>
+                        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : null} Quero minha proposta
+                      </button>
+                      <p className="flex items-center justify-center gap-1.5 text-sm text-slate-500">
+                        <Lock className="w-4 h-4" /> Seus dados ficam protegidos e não são compartilhados.
+                      </p>
+                    </form>
+                  ) : (
+                    <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className={primary}>
+                      Falar com um especialista agora
+                    </a>
+                  )}
+                </div>
+              )}
+
+              {error && (
+                <p role="alert" className="mt-5 text-red-400">
+                  {error}
+                </p>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Info({ icon, title, sub }: { icon: React.ReactElement<{ className?: string }>; title: string; sub: string }) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-white/5 bg-white/[0.03] p-4">
+      <span className="grid place-items-center w-11 h-11 rounded-xl bg-quark-green/10 text-quark-green shrink-0">{React.cloneElement(icon, { className: 'w-5 h-5' })}</span>
+      <span className="min-w-0">
+        <span className="block font-medium truncate">{title}</span>
+        <span className="block text-sm text-slate-400">{sub}</span>
+      </span>
+    </div>
+  );
+}

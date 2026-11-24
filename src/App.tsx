@@ -3,6 +3,7 @@ import Header from './components/Header';
 import Hero from './components/Hero';
 import PainSection from './components/PainSection';
 import WizardForm from './components/WizardForm';
+import BillSimulator from './components/BillSimulator';
 import ThankYou from './components/ThankYou';
 
 import MaintenanceHero from './components/MaintenanceHero';
@@ -29,6 +30,7 @@ export default function App() {
         !isSubmitted ? (
           <>
             <Hero />
+            <BillSimulator />
             <PainSection isUnlocked={false} />
             <WizardForm onSubmit={() => setIsSubmitted(true)} />
           </>

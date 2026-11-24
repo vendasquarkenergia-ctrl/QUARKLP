@@ -105,7 +105,7 @@ export default function Hero() {
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            onClick={() => document.getElementById('pain-section')?.scrollIntoView({ behavior: 'smooth' })}
+            onClick={() => document.getElementById('fatura')?.scrollIntoView({ behavior: 'smooth' })}
             className="group relative flex items-center justify-center gap-3 w-full sm:w-auto px-10 py-5 font-bold text-base md:text-lg rounded-2xl overflow-hidden cursor-pointer shadow-[0_0_40px_-10px_rgba(0,210,106,0.4)]"
           >
             {/* Fundo giratório para a borda brilhante */}

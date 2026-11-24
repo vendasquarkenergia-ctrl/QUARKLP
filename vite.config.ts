@@ -1,12 +1,30 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig, loadEnv, type Plugin} from 'vite';
+
+// Em dev, serve /api/* com as mesmas funções que a Vercel publica (api/*.ts), para testar o fluxo inteiro localmente.
+const devApi = (): Plugin => ({
+  name: 'dev-api',
+  configureServer(server) {
+    server.middlewares.use('/api/fatura', async (req, res) => {
+      const chunks: Buffer[] = [];
+      for await (const c of req) chunks.push(c as Buffer);
+      const raw = Buffer.concat(chunks).toString('utf8');
+      const vres = Object.assign(res, {
+        status: (c: number) => ((res.statusCode = c), vres),
+        json: (b: unknown) => (res.setHeader('Content-Type', 'application/json'), res.end(JSON.stringify(b))),
+      });
+      const mod = await server.ssrLoadModule('/api/fatura.ts');
+      await mod.default(Object.assign(req, {body: raw ? JSON.parse(raw) : {}}), vres);
+    });
+  },
+});
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), devApi()],
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
     },

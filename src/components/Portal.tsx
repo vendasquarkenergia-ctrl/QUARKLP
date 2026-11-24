@@ -117,7 +117,7 @@ const faqs = [
   }
 ];
 
-function FaqItem({ question, answer }: { question: string, answer: string }) {
+function FaqItem({ question, answer }: { question: string, answer: string, key?: React.Key }) {
   const [isOpen, setIsOpen] = useState(false);
   const faqId = React.useId();
 

@@ -100,7 +100,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
     }
   }, [isAnalyzing, onSubmit]);
 
-  const steps = [
+  const steps: { id: string; question: string; type: string; options?: string[]; onSelect?: (val: string) => void; placeholder?: string }[] = [
     {
       id: 'service',
       question: 'Qual solução energética você busca implementar?',
