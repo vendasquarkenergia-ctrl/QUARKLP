@@ -24,12 +24,12 @@ export default function AnalysisLoader({ title, messages, currentStep }: Analysi
                 <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-                    className="absolute inset-0 border-t-2 border-r-2 border-quark-green rounded-full"
+                    className="absolute inset-0 border-t-2 border-r-2 border-quark-lima rounded-full"
                 />
                 <motion.div
                     animate={{ rotate: -360 }}
                     transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-                    className="absolute inset-2 border-b-2 border-l-2 border-quark-yellow rounded-full opacity-50"
+                    className="absolute inset-2 border-b-2 border-l-2 border-quark-lima rounded-full opacity-50"
                 />
                 <div className="absolute inset-0 flex items-center justify-center">
                     <AnimatePresence mode="wait">
@@ -46,7 +46,7 @@ export default function AnalysisLoader({ title, messages, currentStep }: Analysi
                 </div>
             </div>
 
-            <h3 className="text-2xl font-bold text-white mb-2">{title}</h3>
+            <h3 className="text-2xl font-semibold text-white mb-2">{title}</h3>
 
             <AnimatePresence mode="wait">
                 <motion.p
@@ -54,7 +54,7 @@ export default function AnalysisLoader({ title, messages, currentStep }: Analysi
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="text-slate-400 font-mono text-sm"
+                    className="text-ink-400 font-mono text-sm"
                 >
                     {messages[currentStep]?.text}
                 </motion.p>

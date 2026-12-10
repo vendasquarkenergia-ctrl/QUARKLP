@@ -23,7 +23,7 @@ export default function HouseScrollTransition() {
     >
         <motion.div 
           style={{ scale }}
-          className="relative w-full max-w-7xl mx-auto aspect-[16/9] md:aspect-[21/9] rounded-2xl md:rounded-[2rem] overflow-hidden shadow-2xl shadow-quark-green/20 border border-white/10"
+          className="relative w-full max-w-7xl mx-auto aspect-[16/9] md:aspect-[21/9] rounded-2xl md:rounded-[2rem] overflow-hidden shadow-2xl shadow-quark-lima/20 border border-white/10"
         >
           {/* FOTO 1: A BASE (Casa Vazia e Escura) */}
           <img 

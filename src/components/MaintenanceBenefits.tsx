@@ -26,13 +26,13 @@ export default function MaintenanceBenefits() {
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="text-center mb-12 md:mb-16"
         >
-          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">
+          <h2 className="text-3xl md:text-5xl font-semibold tracking-[-0.04em] mb-4">
             O que fazemos pelo{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-quark-yellow to-quark-green">
+            <span className="text-quark-gray">
               seu sistema
             </span>
           </h2>
-          <p className="text-base md:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed font-sans">
+          <p className="text-base md:text-lg text-ink-400 max-w-2xl mx-auto leading-relaxed font-sans">
             Protocolo técnico completo para devolver ao seu sistema a performance do dia da instalação — ou melhor.
           </p>
         </motion.div>
@@ -50,12 +50,12 @@ export default function MaintenanceBenefits() {
             variants={item}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="md:col-span-8 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-green/20 backdrop-blur-xl transition-colors cursor-default"
+            className="md:col-span-8 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 backdrop-blur-xl transition-colors cursor-default"
           >
-            <ShieldCheck className="w-8 h-8 md:w-10 md:h-10 text-quark-green mb-4 md:mb-6" />
+            <ShieldCheck className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
-              <h3 className="text-xl md:text-2xl font-bold text-white mb-2 md:mb-3">Segurança Operacional</h3>
-              <p className="text-sm md:text-base text-slate-400 font-sans leading-relaxed">
+              <h3 className="text-xl md:text-2xl font-semibold text-white mb-2 md:mb-3">Segurança Operacional</h3>
+              <p className="text-sm md:text-base text-ink-400 font-sans leading-relaxed">
                 Prevenção contra microfissuras, superaquecimento e falhas no inversor. Protegemos seu investimento contra danos irreversíveis que podem custar milhares de reais.
               </p>
             </div>
@@ -66,12 +66,12 @@ export default function MaintenanceBenefits() {
             variants={item}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="md:col-span-4 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-yellow/20 backdrop-blur-xl transition-colors cursor-default"
+            className="md:col-span-4 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 backdrop-blur-xl transition-colors cursor-default"
           >
-            <Zap className="w-8 h-8 md:w-10 md:h-10 text-quark-yellow mb-4 md:mb-6" />
+            <Zap className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
-              <h3 className="text-lg md:text-xl font-bold text-white mb-2 md:mb-3">Eficiência Máxima</h3>
-              <p className="text-sm text-slate-400 font-sans leading-relaxed">
+              <h3 className="text-lg md:text-xl font-semibold text-white mb-2 md:mb-3">Eficiência Máxima</h3>
+              <p className="text-sm text-ink-400 font-sans leading-relaxed">
                 Remoção de sujidade incrustada que bloqueia a captação solar.
               </p>
             </div>
@@ -82,12 +82,12 @@ export default function MaintenanceBenefits() {
             variants={item}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="md:col-span-4 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-green/20 backdrop-blur-xl transition-colors cursor-default"
+            className="md:col-span-4 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 backdrop-blur-xl transition-colors cursor-default"
           >
-            <TrendingUp className="w-8 h-8 md:w-10 md:h-10 text-quark-green mb-4 md:mb-6" />
+            <TrendingUp className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
-              <h3 className="text-lg md:text-xl font-bold text-white mb-2 md:mb-3">ROI Acelerado</h3>
-              <p className="text-sm text-slate-400 font-sans leading-relaxed">
+              <h3 className="text-lg md:text-xl font-semibold text-white mb-2 md:mb-3">ROI Acelerado</h3>
+              <p className="text-sm text-ink-400 font-sans leading-relaxed">
                 Retorno do investimento garantido ao manter a geração no pico.
               </p>
             </div>
@@ -98,12 +98,12 @@ export default function MaintenanceBenefits() {
             variants={item}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="md:col-span-8 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-yellow/20 backdrop-blur-xl transition-colors cursor-default"
+            className="md:col-span-8 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 backdrop-blur-xl transition-colors cursor-default"
           >
-            <Activity className="w-8 h-8 md:w-10 md:h-10 text-quark-yellow mb-4 md:mb-6" />
+            <Activity className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
-              <h3 className="text-xl md:text-2xl font-bold text-white mb-2 md:mb-3">Diagnóstico Preciso</h3>
-              <p className="text-sm md:text-base text-slate-400 font-sans leading-relaxed">
+              <h3 className="text-xl md:text-2xl font-semibold text-white mb-2 md:mb-3">Diagnóstico Preciso</h3>
+              <p className="text-sm md:text-base text-ink-400 font-sans leading-relaxed">
                 Análise termográfica e elétrica completa. Identificamos anomalias antes que elas se tornem problemas graves, garantindo a longevidade do seu sistema.
               </p>
             </div>

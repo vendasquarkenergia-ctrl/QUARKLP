@@ -49,15 +49,15 @@ export default function AtmosphericBackground() {
     // Grandes manchas de cor que flutuam devagar como nuvens do shader.se
     const blobs: Blob[] = [
       // Glow verde principal (canto inferior esquerdo, como iluminação do solo)
-      { x: W * 0.15, y: H * 0.8,  vx: 0.08, vy: -0.04, radius: H * 0.7,  baseOpacity: 0.12, phase: 0,    phaseSpeed: 0.004, r: 0,   g: 210, b: 106 },
+      { x: W * 0.15, y: H * 0.8,  vx: 0.08, vy: -0.04, radius: H * 0.7,  baseOpacity: 0.12, phase: 0,    phaseSpeed: 0.004, r: 108, g: 198, b: 144 },
       // Glow dourado suave (centro-direita, vem de cima)
-      { x: W * 0.75, y: H * 0.3,  vx:-0.06, vy:  0.05, radius: H * 0.55, baseOpacity: 0.07, phase: 1.5,  phaseSpeed: 0.003, r: 250, g: 200, b: 21  },
+      { x: W * 0.75, y: H * 0.3,  vx:-0.06, vy:  0.05, radius: H * 0.55, baseOpacity: 0.07, phase: 1.5,  phaseSpeed: 0.003, r: 243, g: 234, b: 59  },
       // Névoa escura esverdeada (meio)
-      { x: W * 0.5,  y: H * 0.5,  vx: 0.04, vy:  0.02, radius: H * 0.9,  baseOpacity: 0.05, phase: 3.0,  phaseSpeed: 0.002, r: 0,   g: 80,  b: 40  },
+      { x: W * 0.5,  y: H * 0.5,  vx: 0.04, vy:  0.02, radius: H * 0.9,  baseOpacity: 0.05, phase: 3.0,  phaseSpeed: 0.002, r: 28,  g: 18,  b: 52  },
       // Manchão verde lateral direito
-      { x: W * 0.85, y: H * 0.65, vx:-0.05, vy: -0.03, radius: H * 0.5,  baseOpacity: 0.09, phase: 0.8,  phaseSpeed: 0.005, r: 0,   g: 180, b: 80  },
+      { x: W * 0.85, y: H * 0.65, vx:-0.05, vy: -0.03, radius: H * 0.5,  baseOpacity: 0.09, phase: 0.8,  phaseSpeed: 0.005, r: 155, g: 211, b: 115 },
       // Segundo blob dourado suave
-      { x: W * 0.3,  y: H * 0.2,  vx: 0.07, vy:  0.04, radius: H * 0.45, baseOpacity: 0.06, phase: 2.2,  phaseSpeed: 0.004, r: 240, g: 160, b: 0   },
+      { x: W * 0.3,  y: H * 0.2,  vx: 0.07, vy:  0.04, radius: H * 0.45, baseOpacity: 0.06, phase: 2.2,  phaseSpeed: 0.004, r: 196, g: 177, b: 21  },
     ];
 
     // ── Partículas de energia ────────────────────────────────────────
@@ -80,7 +80,7 @@ export default function AtmosphericBackground() {
 
     const drawFrame = () => {
       // Limpar com fade muito lento para criar trilha de movimento
-      ctx.fillStyle = 'rgba(1, 4, 9, 0.2)';
+      ctx.fillStyle = 'rgba(0,0,0, 0.2)';
       ctx.fillRect(0, 0, W, H);
 
       // ── Blobs de névoa ──────────────────────────────────────────
@@ -128,7 +128,7 @@ export default function AtmosphericBackground() {
           Object.assign(p, makeParticle());
         }
 
-        const [r, g, bC] = p.gold ? [250, 204, 21] : [0, 210, 106];
+        const [r, g, bC] = p.gold ? [243, 234, 59] : [108, 198, 144];
         const pg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3);
         pg.addColorStop(0, `rgba(${r}, ${g}, ${bC}, ${p.opacity})`);
         pg.addColorStop(1, `rgba(${r}, ${g}, ${bC}, 0)`);

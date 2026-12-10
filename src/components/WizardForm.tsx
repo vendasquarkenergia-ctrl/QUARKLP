@@ -166,8 +166,8 @@ Observação: ${formData.observation || 'Nenhuma'}`,
 
   const analysisMessages = [
     { icon: <Satellite className="w-8 h-8 text-blue-400" />, text: 'Conectando a dados de satélite da sua região...' },
-    { icon: <Cpu className="w-8 h-8 text-quark-yellow" />, text: 'Calculando incidência solar e dimensionamento...' },
-    { icon: <FileText className="w-8 h-8 text-quark-green" />, text: 'Gerando pré-projeto e projeção financeira...' },
+    { icon: <Cpu className="w-8 h-8 text-quark-lima" />, text: 'Calculando incidência solar e dimensionamento...' },
+    { icon: <FileText className="w-8 h-8 text-quark-lima" />, text: 'Gerando pré-projeto e projeção financeira...' },
   ];
 
   // Steps intermediários (1 a 4) permitem voltar
@@ -213,10 +213,10 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       <button
                         key={opt}
                         onClick={() => currentStep.onSelect?.(opt)}
-                        className="flex items-center justify-between w-full p-4 md:p-6 rounded-2xl border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] hover:border-quark-green/30 transition-all group text-left cursor-pointer"
+                        className="flex items-center justify-between w-full p-4 md:p-6 rounded-2xl border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] hover:border-quark-lima/30 transition-all group text-left cursor-pointer"
                       >
                         <span className="text-lg md:text-xl font-medium">{opt}</span>
-                        <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-slate-500 group-hover:text-quark-green transition-colors" />
+                        <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-ink-500 group-hover:text-quark-lima transition-colors" />
                       </button>
                     ))}
                   </div>
@@ -232,7 +232,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         placeholder={currentStep.placeholder}
                         value={formData[currentStep.id] || ''}
                         onChange={(e) => updateData(currentStep.id, e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
                       />
                     ) : (
                       <textarea
@@ -242,7 +242,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         placeholder={currentStep.placeholder}
                         value={formData[currentStep.id] || ''}
                         onChange={(e) => updateData(currentStep.id, e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all resize-none text-white placeholder:text-slate-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all resize-none text-white placeholder:text-ink-500 font-sans"
                       />
                     )}
                     <div className="flex items-center gap-3">
@@ -251,14 +251,14 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           type="button"
                           aria-label="Voltar"
                           onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-white transition-all cursor-pointer"
+                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
                         >
                           <ArrowLeft className="w-4 h-4" />
                         </button>
                       )}
                       <button
                         type="submit"
-                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-2xl bg-white text-black font-bold text-base md:text-lg hover:bg-quark-green hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima hover:text-white transition-colors cursor-pointer"
                       >
                         Continuar <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                       </button>
@@ -276,11 +276,11 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           updateData('state', e.target.value);
                           updateData('city', ''); // reset city when state changes
                         }}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all text-white font-sans appearance-none"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none"
                       >
-                        <option value="" disabled className="text-slate-900">Selecione o Estado</option>
+                        <option value="" disabled className="text-ink-900">Selecione o Estado</option>
                         {states.map(state => (
-                          <option key={state.id} value={state.sigla} className="text-slate-900">{state.nome}</option>
+                          <option key={state.id} value={state.sigla} className="text-ink-900">{state.nome}</option>
                         ))}
                       </select>
                       
@@ -289,24 +289,24 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         disabled={!formData.state || cities.length === 0}
                         value={formData.city || ''}
                         onChange={(e) => updateData('city', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all text-white font-sans appearance-none disabled:opacity-50"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none disabled:opacity-50"
                       >
-                        <option value="" disabled className="text-slate-900">Selecione a Cidade</option>
+                        <option value="" disabled className="text-ink-900">Selecione a Cidade</option>
                         {cities.map(city => (
-                          <option key={city.id} value={city.nome} className="text-slate-900">{city.nome}</option>
+                          <option key={city.id} value={city.nome} className="text-ink-900">{city.nome}</option>
                         ))}
                       </select>
                     </div>
 
                     <div className="relative">
-                      <span className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 text-lg">R$</span>
+                      <span className="absolute left-6 top-1/2 -translate-y-1/2 text-ink-400 text-lg">R$</span>
                       <input
                         type="number"
                         required
                         placeholder="Valor médio da fatura mensal"
                         value={formData.bill || ''}
                         onChange={(e) => updateData('bill', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl py-5 px-6 pl-14 md:py-6 md:px-6 md:pl-16 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl py-5 px-6 pl-14 md:py-6 md:px-6 md:pl-16 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
                       />
                     </div>
 
@@ -316,14 +316,14 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           type="button"
                           aria-label="Voltar"
                           onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-white transition-all cursor-pointer"
+                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
                         >
                           <ArrowLeft className="w-4 h-4" />
                         </button>
                       )}
                       <button
                         type="submit"
-                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-2xl bg-white text-black font-bold text-base md:text-lg hover:bg-quark-green hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima hover:text-white transition-colors cursor-pointer"
                       >
                         Continuar <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                       </button>
@@ -337,14 +337,14 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       required
                       value={formData.roofType || ''}
                       onChange={(e) => updateData('roofType', e.target.value)}
-                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all text-white font-sans appearance-none"
+                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none"
                     >
-                      <option value="" disabled className="text-slate-900">Tipo de Telhado</option>
-                      <option value="Colonial / Cerâmica" className="text-slate-900">Colonial / Cerâmica</option>
-                      <option value="Metálico" className="text-slate-900">Metálico / Zinco</option>
-                      <option value="Fibrocimento / Amianto" className="text-slate-900">Fibrocimento (Amianto)</option>
-                      <option value="Laje" className="text-slate-900">Laje / Chão</option>
-                      <option value="Outro" className="text-slate-900">Outro / Não tenho certeza</option>
+                      <option value="" disabled className="text-ink-900">Tipo de Telhado</option>
+                      <option value="Colonial / Cerâmica" className="text-ink-900">Colonial / Cerâmica</option>
+                      <option value="Metálico" className="text-ink-900">Metálico / Zinco</option>
+                      <option value="Fibrocimento / Amianto" className="text-ink-900">Fibrocimento (Amianto)</option>
+                      <option value="Laje" className="text-ink-900">Laje / Chão</option>
+                      <option value="Outro" className="text-ink-900">Outro / Não tenho certeza</option>
                     </select>
 
                     <textarea
@@ -353,7 +353,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       placeholder="Pretende aumentar o consumo? (Ex: Comprar ar-condicionado, carro elétrico, etc)"
                       value={formData.consumptionIncrease || ''}
                       onChange={(e) => updateData('consumptionIncrease', e.target.value)}
-                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all resize-none text-white placeholder:text-slate-500 font-sans"
+                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all resize-none text-white placeholder:text-ink-500 font-sans"
                     />
 
                     <div className="flex items-center gap-3">
@@ -362,14 +362,14 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           type="button"
                           aria-label="Voltar"
                           onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-white transition-all cursor-pointer"
+                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
                         >
                           <ArrowLeft className="w-4 h-4" />
                         </button>
                       )}
                       <button
                         type="submit"
-                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-2xl bg-white text-black font-bold text-base md:text-lg hover:bg-quark-green hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima hover:text-white transition-colors cursor-pointer"
                       >
                         Continuar <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                       </button>
@@ -386,7 +386,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         placeholder="Seu Nome Completo"
                         value={formData.name || ''}
                         onChange={(e) => updateData('name', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
                       />
                       <input
                         type="tel"
@@ -394,27 +394,27 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         placeholder="WhatsApp (ex: 11 99999-9999)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
                       />
                       <input
                         type="text"
                         placeholder="Alguma observação sobre seu telhado ou negócio? (Opcional)"
                         value={formData.observation || ''}
                         onChange={(e) => updateData('observation', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
                       />
                     </div>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={prevStep}
-                        className="flex items-center justify-center gap-2 px-5 py-4 md:py-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-white transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-2 px-5 py-4 md:py-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
                       >
                         <ArrowLeft className="w-5 h-5" />
                       </button>
                       <button
                         type="submit"
-                        className="flex-1 flex items-center justify-center gap-2 md:gap-3 w-full px-6 md:px-8 py-4 md:py-6 rounded-2xl bg-gradient-to-r from-quark-yellow to-quark-green text-quark-dark font-bold text-lg md:text-xl shadow-[0_0_30px_rgba(0,210,106,0.2)] hover:shadow-[0_0_50px_rgba(0,210,106,0.4)] transition-all cursor-pointer"
+                        className="flex-1 flex items-center justify-center gap-2 md:gap-3 w-full px-6 md:px-8 py-4 md:py-6 rounded-full bg-quark-lima text-black font-semibold text-lg md:text-xl transition-all cursor-pointer"
                       >
                         <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />
                         Solicitar Estudo de Viabilidade

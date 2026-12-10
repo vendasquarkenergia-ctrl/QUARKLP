@@ -117,8 +117,8 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
 
   const analysisMessages = [
     { icon: <Activity className="w-8 h-8 text-blue-400" />, text: 'Analisando histórico de falhas reportadas...' },
-    { icon: <Cpu className="w-8 h-8 text-quark-yellow" />, text: 'Cruzando dados com especificações do inversor...' },
-    { icon: <ShieldCheck className="w-8 h-8 text-quark-green" />, text: 'Gerando protocolo de diagnóstico prévio...' },
+    { icon: <Cpu className="w-8 h-8 text-quark-lima" />, text: 'Cruzando dados com especificações do inversor...' },
+    { icon: <ShieldCheck className="w-8 h-8 text-quark-lima" />, text: 'Gerando protocolo de diagnóstico prévio...' },
   ];
 
   return (
@@ -154,10 +154,10 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       <button
                         key={opt}
                         onClick={() => currentStep.onSelect?.(opt)}
-                        className="flex items-center justify-between w-full p-4 md:p-5 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-quark-green/30 transition-all group text-left cursor-pointer"
+                        className="flex items-center justify-between w-full p-4 md:p-5 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-quark-lima/30 transition-all group text-left cursor-pointer"
                       >
-                        <span className="text-base md:text-lg font-medium text-slate-300 group-hover:text-white transition-colors">{opt}</span>
-                        <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-slate-600 group-hover:text-quark-green transition-colors" />
+                        <span className="text-base md:text-lg font-medium text-ink-300 group-hover:text-white transition-colors">{opt}</span>
+                        <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-ink-600 group-hover:text-quark-lima transition-colors" />
                       </button>
                     ))}
                   </div>
@@ -172,7 +172,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       placeholder={currentStep.placeholder}
                       value={formData[currentStep.id] || ''}
                       onChange={(e) => updateData(currentStep.id, e.target.value)}
-                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 focus:ring-1 focus:ring-quark-green/50 transition-all resize-none text-white placeholder:text-slate-500 font-sans"
+                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all resize-none text-white placeholder:text-ink-500 font-sans"
                     />
                     <button
                       type="submit"
@@ -192,7 +192,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                         placeholder="Seu Nome Completo"
                         value={formData.name || ''}
                         onChange={(e) => updateData('name', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
                       />
                       <input
                         type="tel"
@@ -200,12 +200,12 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                         placeholder="Seu WhatsApp (com DDD)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-green/50 transition-all text-white placeholder:text-slate-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="flex items-center justify-center gap-2 md:gap-3 w-full px-8 md:px-10 py-4 md:py-5 rounded-2xl bg-gradient-to-r from-quark-yellow to-quark-green text-quark-dark font-bold text-base md:text-lg shadow-[0_0_30px_rgba(0,210,106,0.2)] hover:shadow-[0_0_50px_rgba(0,210,106,0.4)] transition-all cursor-pointer"
+                      className="flex items-center justify-center gap-2 md:gap-3 w-full px-8 md:px-10 py-4 md:py-5 rounded-full bg-quark-lima text-black font-semibold text-base md:text-lg transition-all cursor-pointer"
                     >
                       <CheckCircle2 className="w-5 h-5" />
                       Receber Diagnóstico Prévio

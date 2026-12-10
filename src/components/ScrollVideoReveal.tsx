@@ -23,7 +23,7 @@ export default function ScrollVideoReveal() {
     >
       <motion.div 
         style={{ scale, opacity }}
-        className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 aspect-video sm:aspect-[21/9] lg:aspect-[16/9] rounded-2xl md:rounded-[2rem] overflow-hidden shadow-2xl shadow-quark-green/20 border border-white/10 relative group"
+        className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 aspect-video sm:aspect-[21/9] lg:aspect-[16/9] rounded-2xl md:rounded-[2rem] overflow-hidden shadow-2xl shadow-quark-lima/20 border border-white/10 relative group"
       >
         <video 
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"

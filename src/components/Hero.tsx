@@ -31,7 +31,7 @@ export default function Hero() {
         {/* Gradiente escuro por cima da foto para o texto ficar legível */}
         <div className="absolute inset-0 bg-gradient-to-b from-quark-darker/70 via-quark-darker/40 to-quark-darker/90" />
         {/* Vinheta nas laterais */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(1,4,9,0.7)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,0.7)_100%)]" />
       </div>
 
       {/* ── IMAGEM OVERLAY: Casa com painéis + efeito de dinheiro ── */}
@@ -46,7 +46,7 @@ export default function Hero() {
         />
         {/* Mesmos gradientes por cima */}
         <div className="absolute inset-0 bg-gradient-to-b from-quark-darker/70 via-quark-darker/40 to-quark-darker/90" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(1,4,9,0.7)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,0.7)_100%)]" />
       </motion.div>
 
       {/* ── CONTEÚDO DE TEXTO ────────────────────────────────────── */}
@@ -61,11 +61,11 @@ export default function Hero() {
           transition={{ duration: 0.5 }}
           className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-white/15 bg-white/5 backdrop-blur-md mb-8 md:mb-10 group cursor-pointer hover:bg-white/10 transition-colors"
         >
-          <div className="w-2 h-2 rounded-full bg-quark-yellow animate-pulse" />
-          <span className="text-[11px] md:text-[13px] font-medium text-slate-200 group-hover:text-white transition-colors">
+          <div className="w-2 h-2 rounded-full bg-quark-lima animate-pulse" />
+          <span className="text-[11px] md:text-[13px] font-medium text-ink-200 group-hover:text-white transition-colors">
             Bancabilidade AAA e Engenharia Turnkey
           </span>
-          <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
+          <ArrowRight className="w-3.5 h-3.5 text-ink-400 group-hover:text-white transition-colors" />
         </motion.div>
 
         {/* Headline - Efeito BlurText (ReactBits) */}
@@ -73,14 +73,13 @@ export default function Hero() {
           initial={{ opacity: 0, y: 24, filter: 'blur(12px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-4xl sm:text-6xl md:text-[5.5rem] font-bold tracking-tight text-white mb-6 md:mb-8 leading-[1.05] max-w-5xl drop-shadow-2xl"
-          style={{ letterSpacing: '-0.03em' }}
+          className="text-4xl sm:text-6xl md:text-[5.5rem] font-semibold tracking-[-0.04em] text-white mb-6 md:mb-8 leading-[1.05] max-w-5xl "
+          style={{ letterSpacing: '-0.045em' }}
         >
           Sua energia não{' '}
           <br className="hidden sm:block" />
-          precisa ser um{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-quark-green to-quark-yellow">
-            aluguel.
+          <span className="text-quark-gray">
+            precisa ser um aluguel.
           </span>
         </motion.h1>
 
@@ -89,7 +88,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="text-lg sm:text-xl md:text-2xl text-slate-300 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-lg"
+          className="text-lg sm:text-xl md:text-2xl text-ink-300 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-lg"
         >
           Engenharia financeira e equipamentos Tier 1 para quem não tem tempo a perder. Substitua o dinheiro pago à concessionária pela parcela da sua usina em até 18x sem juros. Solução turnkey completa e sem dor de cabeça.
         </motion.p>
@@ -101,23 +100,14 @@ export default function Hero() {
           transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
         >
-          {/* Uiverse Premium Button - Shimmer/Glow border */}
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => document.getElementById('fatura')?.scrollIntoView({ behavior: 'smooth' })}
-            className="group relative flex items-center justify-center gap-3 w-full sm:w-auto px-10 py-5 font-bold text-base md:text-lg rounded-2xl overflow-hidden cursor-pointer shadow-[0_0_40px_-10px_rgba(0,210,106,0.4)]"
+            className="group flex items-center justify-center gap-3 w-full sm:w-auto px-10 py-5 font-semibold text-base md:text-lg rounded-full bg-quark-lima text-black hover:brightness-105 transition cursor-pointer"
           >
-            {/* Fundo giratório para a borda brilhante */}
-            <div className="absolute top-1/2 left-1/2 w-[200%] h-[200%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0%,#00D26A_25%,#00D26A_50%,transparent_100%)] animate-[spin_4s_linear_infinite] z-0 opacity-50" />
-            
-            {/* Núcleo do botão (escuro) */}
-            <div className="absolute inset-[1px] bg-gradient-to-b from-quark-darker to-[#061118] rounded-2xl z-0 transition-colors" />
-            
-            <span className="relative z-10 text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-slate-300 transition-all duration-300">
-              Desbloquear Minha Simulação
-            </span>
-            <ArrowRight className="w-5 h-5 relative z-10 text-quark-green group-hover:translate-x-1 transition-all duration-300" />
+            Desbloquear minha simulação
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
           </motion.button>
         </motion.div>
 
@@ -128,8 +118,8 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.7 }}
           className="mt-14 flex items-center justify-center gap-6 opacity-70 hover:opacity-100 transition-all duration-500"
         >
-          <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
-            <ShieldCheck className="w-5 h-5 text-quark-green" />
+          <div className="flex items-center gap-2 text-sm font-medium text-ink-300">
+            <ShieldCheck className="w-5 h-5 text-quark-lima" />
             <span>Mais de 1.200 sistemas confiados em todo o Brasil</span>
           </div>
         </motion.div>
@@ -143,7 +133,7 @@ export default function Hero() {
         style={{ opacity: contentOpacity }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1"
       >
-        <span className="text-[10px] uppercase tracking-widest text-slate-400 font-medium">Role para baixo</span>
+        <span className="text-[10px] uppercase tracking-widest text-ink-400 font-medium">Role para baixo</span>
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
