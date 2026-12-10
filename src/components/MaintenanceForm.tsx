@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, CheckCircle2, ChevronRight, Cpu, Activity, ShieldCheck } from 'lucide-react';
 import AnalysisLoader from './AnalysisLoader';
 import StepProgress from './StepProgress';
-import { supabase } from '../lib/supabase';
+import { insertLead } from '../lib/leads';
+import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
 
 type MaintenanceFormProps = {
@@ -15,15 +16,20 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisStep, setAnalysisStep] = useState(0);
+  const [leadSaved, setLeadSaved] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
 
   const updateData = (key: string, value: string) => {
     setFormData(prev => ({ ...prev, [key]: value }));
   };
 
-  const nextStep = () => setStep(s => s + 1);
+  // só avança a partir da etapa renderizada: ignora toque duplo e cliques na etapa que está saindo (animação)
+  const nextStep = () => setStep(s => (s === step ? s + 1 : s));
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAnalyzing) return;
+    setSubmitError(false);
     setIsAnalyzing(true);
 
     try {
@@ -48,18 +54,17 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
         }]
       };
 
-      await supabase.from('leads').upsert({
-        id: newLeadId,
-        data: leadData,
-        updated_at: new Date().toISOString()
-      });
+      await insertLead(newLeadId, leadData);
+      setLeadSaved(true);
     } catch (error) {
       console.error('Erro ao salvar lead de manutenção:', error);
+      setIsAnalyzing(false);
+      setSubmitError(true);
     }
   };
 
   useEffect(() => {
-    if (isAnalyzing) {
+    if (leadSaved) {
       const timers = [
         setTimeout(() => setAnalysisStep(1), 1500),
         setTimeout(() => setAnalysisStep(2), 3000),
@@ -67,7 +72,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
       ];
       return () => timers.forEach(clearTimeout);
     }
-  }, [isAnalyzing, onSubmit]);
+  }, [leadSaved, onSubmit]);
 
   const steps = [
     {
@@ -176,7 +181,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                     />
                     <button
                       type="submit"
-                      className="flex items-center justify-center gap-2 w-full md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-2xl bg-white text-black font-bold text-base md:text-lg hover:bg-white/90 transition-colors cursor-pointer"
+                      className="flex items-center justify-center gap-2 w-full md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-white/90 transition-colors cursor-pointer"
                     >
                       Próxima Etapa <ArrowRight className="w-4 h-4" />
                     </button>
@@ -210,6 +215,12 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       <CheckCircle2 className="w-5 h-5" />
                       Receber Diagnóstico Prévio
                     </button>
+                    {submitError && (
+                      <p role="alert" className="mt-4 text-center text-sm text-quark-alert">
+                        Não conseguimos enviar agora. Tente de novo ou{' '}
+                        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="underline">fale com a gente no WhatsApp</a>.
+                      </p>
+                    )}
                   </form>
                 )}
               </motion.div>

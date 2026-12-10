@@ -288,8 +288,8 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
                     <AreaChart data={chartData} margin={{ top: 40, right: 10, left: 10, bottom: 0 }}>
                       <defs>
                         <linearGradient id="colorGrid" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#FF6961" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="#FF6961" stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="colorSolar" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%" stopColor="#D1E151" stopOpacity={0.3} />
@@ -311,7 +311,7 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
                         formatter={(value: number) => formatCurrency(value)}
                         labelStyle={{ color: '#A1A1A6', marginBottom: '4px' }}
                       />
-                      <Area type="monotone" dataKey="grid" name="Sem Solar" stroke="#ef4444" strokeWidth={3} fillOpacity={1} fill="url(#colorGrid)" />
+                      <Area type="monotone" dataKey="grid" name="Sem Solar" stroke="#FF6961" strokeWidth={3} fillOpacity={1} fill="url(#colorGrid)" />
                       <Area type="monotone" dataKey="solar" name="Com Solar" stroke="#D1E151" strokeWidth={3} fillOpacity={1} fill="url(#colorSolar)" />
                     </AreaChart>
                   </ResponsiveContainer>

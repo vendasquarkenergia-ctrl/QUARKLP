@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Cpu, Satellite, FileText } from 'lucide-react';
 import AnalysisLoader from './AnalysisLoader';
 import StepProgress from './StepProgress';
-import { supabase } from '../lib/supabase';
+import { insertLead } from '../lib/leads';
+import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
 
 type WizardFormProps = {
@@ -15,6 +16,8 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisStep, setAnalysisStep] = useState(0);
+  const [leadSaved, setLeadSaved] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
 
   const [states, setStates] = useState<{ id: number; sigla: string; nome: string }[]>([]);
   const [cities, setCities] = useState<{ id: number; nome: string }[]>([]);
@@ -41,11 +44,14 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
     setFormData(prev => ({ ...prev, [key]: value }));
   };
 
-  const nextStep = () => setStep(s => s + 1);
+  // só avança a partir da etapa renderizada: ignora toque duplo e cliques na etapa que está saindo (animação)
+  const nextStep = () => setStep(s => (s === step ? s + 1 : s));
   const prevStep = () => setStep(s => Math.max(0, s - 1));
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAnalyzing) return;
+    setSubmitError(false);
     setIsAnalyzing(true);
 
     try {
@@ -78,19 +84,17 @@ Observação: ${formData.observation || 'Nenhuma'}`,
         }]
       };
 
-      await supabase.from('leads').upsert({
-        id: newLeadId,
-        data: leadData,
-        updated_at: new Date().toISOString()
-      });
+      await insertLead(newLeadId, leadData);
+      setLeadSaved(true);
     } catch (error) {
       console.error('Erro ao salvar lead no Supabase:', error);
-      // Silencioso para não travar a experiência do usuário
+      setIsAnalyzing(false);
+      setSubmitError(true);
     }
   };
 
   useEffect(() => {
-    if (isAnalyzing) {
+    if (leadSaved) {
       const timers = [
         setTimeout(() => setAnalysisStep(1), 1500),
         setTimeout(() => setAnalysisStep(2), 3000),
@@ -98,7 +102,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
       ];
       return () => timers.forEach(clearTimeout);
     }
-  }, [isAnalyzing, onSubmit]);
+  }, [leadSaved, onSubmit]);
 
   const steps: { id: string; question: string; type: string; options?: string[]; onSelect?: (val: string) => void; placeholder?: string }[] = [
     {
@@ -251,7 +255,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           type="button"
                           aria-label="Voltar"
                           onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
                         >
                           <ArrowLeft className="w-4 h-4" />
                         </button>
@@ -316,7 +320,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           type="button"
                           aria-label="Voltar"
                           onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
                         >
                           <ArrowLeft className="w-4 h-4" />
                         </button>
@@ -362,7 +366,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           type="button"
                           aria-label="Voltar"
                           onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
                         >
                           <ArrowLeft className="w-4 h-4" />
                         </button>
@@ -408,7 +412,8 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       <button
                         type="button"
                         onClick={prevStep}
-                        className="flex items-center justify-center gap-2 px-5 py-4 md:py-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                        aria-label="Voltar"
+                        className="flex items-center justify-center gap-2 px-5 py-4 md:py-6 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
                       >
                         <ArrowLeft className="w-5 h-5" />
                       </button>
@@ -420,6 +425,12 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         Solicitar Estudo de Viabilidade
                       </button>
                     </div>
+                    {submitError && (
+                      <p role="alert" className="mt-4 text-center text-sm text-quark-alert">
+                        Não conseguimos enviar agora. Tente de novo ou{' '}
+                        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="underline">fale com a gente no WhatsApp</a>.
+                      </p>
+                    )}
                   </form>
                 )}
               </motion.div>

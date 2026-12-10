@@ -10,12 +10,12 @@ export default function Header({ flow, setFlow }: HeaderProps) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-4 md:px-6 py-4 md:py-6 bg-transparent pointer-events-none">
       <div className="max-w-6xl mx-auto pointer-events-auto">
-        <div className="flex items-center justify-between gap-4 px-4 md:px-6 py-3 bg-[#000000]/70 backdrop-blur-2xl border border-white/[0.05] rounded-[24px] shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+        <div className="flex items-center justify-between gap-2 px-3 md:px-6 py-3 bg-[#000000]/70 backdrop-blur-2xl border border-white/[0.05] rounded-[24px] shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
           <div className="flex items-center gap-3 md:gap-4 shrink-0 cursor-pointer group" onClick={() => setFlow('solar')}>
             <img
               src="/logo.png"
               alt="Quark Energia"
-              className="h-9 md:h-11 w-auto object-contain transition-transform group-hover:scale-105"
+              className="h-7 md:h-11 w-auto object-contain transition-transform group-hover:scale-105"
               onError={(e) => {
                 const target = e.currentTarget as HTMLImageElement;
                 target.style.display = 'none';
@@ -43,7 +43,7 @@ export default function Header({ flow, setFlow }: HeaderProps) {
                 <button
                   key={item.id}
                   onClick={() => setFlow(item.id as 'solar' | 'maintenance' | 'portal')}
-                  className={`relative z-10 flex items-center justify-center gap-1.5 md:gap-2 px-3 md:px-5 py-2 rounded-full text-xs md:text-sm font-medium transition-colors cursor-pointer ${
+                  className={`relative z-10 flex items-center justify-center gap-1.5 md:gap-2 px-2 md:px-5 py-2 rounded-full text-xs md:text-sm font-medium transition-colors cursor-pointer ${
                     isActive ? 'text-white' : 'text-ink-400 hover:text-white'
                   }`}
                 >
