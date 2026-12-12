@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   BarChart3, 
   Wrench, 
@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Clock
 } from 'lucide-react';
+import { WHATSAPP_URL } from '../lib/constants';
 
 const bentoItems = [
   {
@@ -167,40 +168,28 @@ export default function Portal() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-quark-lima/5 blur-[120px] rounded-full pointer-events-none" />
         
         <div className="flex flex-col items-center text-center relative z-10 max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+          <div
             className="flex items-center gap-2 mb-8"
           >
             <div className="w-2 h-2 rounded-full bg-quark-lima animate-pulse" />
             <span className="font-mono text-xs font-semibold tracking-[0.2em] text-quark-lima uppercase">
               Portal do Cliente
             </span>
-          </motion.div>
+          </div>
 
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
+          <h1
             className="text-5xl md:text-7xl lg:text-8xl font-heading font-semibold text-white tracking-[-0.045em] leading-[1.05] mb-8"
           >
             O centro de comando<br/> <span className="text-quark-gray">da sua energia.</span>
-          </motion.h1>
+          </h1>
 
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+          <p
             className="text-lg md:text-xl text-ink-400 max-w-2xl mx-auto mb-12 leading-relaxed"
           >
             Controle total e transparência absoluta. Acompanhe a geração em tempo real, gerencie faturas e tenha suporte direto da engenharia Quark.
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
+          <div
             className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
             <a 
@@ -217,7 +206,7 @@ export default function Portal() {
             >
               Como funciona
             </a>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -247,9 +236,9 @@ export default function Portal() {
                 </span>
               </div>
               
-              <h3 className="text-2xl md:text-3xl font-heading font-semibold text-white tracking-tight mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-semibold text-white tracking-tight mb-4">
                 {item.title}
-              </h3>
+              </h2>
               
               <p className="text-ink-400 text-sm md:text-base leading-relaxed max-w-md">
                 {item.description}
@@ -318,11 +307,11 @@ export default function Portal() {
 
         <div className="mt-16 p-8 rounded-3xl bg-[#0B0B0C] border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
-            <h4 className="text-lg font-heading font-bold text-white mb-2">Ainda tem dúvidas?</h4>
+            <h3 className="text-lg font-heading font-bold text-white mb-2">Ainda tem dúvidas?</h3>
             <p className="text-ink-400 text-sm">Nossa equipe de suporte está pronta para ajudar com o seu acesso.</p>
           </div>
           <a 
-            href="https://wa.me/5511999999999" 
+            href={WHATSAPP_URL}
             target="_blank" 
             rel="noreferrer"
             className="shrink-0 inline-flex items-center justify-center h-12 px-6 bg-white/5 text-white font-medium rounded-full border border-white/10 hover:bg-white/10 transition-colors text-sm gap-2"

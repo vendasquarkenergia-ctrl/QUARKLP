@@ -24,7 +24,10 @@ export default function Hero() {
       {/* ── IMAGEM BASE: Casa Vazia (escura) ─────────────────────── */}
       <div className="absolute inset-0">
         <img
-          src="/casa-vazia.jpg"
+          src="/casa-vazia.webp"
+          width={1920}
+          height={1072}
+          fetchPriority="high"
           alt="Casa de alto padrão ao entardecer"
           className="w-full h-full object-cover object-center"
         />
@@ -40,7 +43,10 @@ export default function Hero() {
         className="absolute inset-0"
       >
         <img
-          src="/casa-paineis.jpeg"
+          src="/casa-paineis.webp"
+          width={1920}
+          height={1072}
+          fetchPriority="low"
           alt="Casa com energia solar instalada"
           className="w-full h-full object-cover object-center"
         />
@@ -54,75 +60,35 @@ export default function Hero() {
         style={{ y: contentY, opacity: contentOpacity }}
         className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 md:pt-40 md:pb-32 flex flex-col items-center text-center"
       >
-        {/* Pill badge */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-white/15 bg-white/5 backdrop-blur-md mb-8 md:mb-10 group cursor-pointer hover:bg-white/10 transition-colors"
-        >
-          <div className="w-2 h-2 rounded-full bg-quark-lima animate-pulse" />
-          <span className="text-[11px] md:text-[13px] font-medium text-ink-200 group-hover:text-white transition-colors">
-            Bancabilidade AAA e Engenharia Turnkey
-          </span>
-          <ArrowRight className="w-3.5 h-3.5 text-ink-400 group-hover:text-white transition-colors" />
-        </motion.div>
+        <p className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-white/15 bg-white/5 mb-8 md:mb-10 text-[11px] md:text-[13px] font-medium text-ink-200">
+          <span className="w-2 h-2 rounded-full bg-quark-lima" />
+          Energia solar em Maceió, Alagoas
+        </p>
 
-        {/* Headline - Efeito BlurText (ReactBits) */}
-        <motion.h1
-          initial={{ opacity: 0, y: 24, filter: 'blur(12px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-4xl sm:text-6xl md:text-[5.5rem] font-semibold tracking-[-0.04em] text-white mb-6 md:mb-8 leading-[1.05] max-w-5xl "
+        <h1
+          className="motion-safe:animate-rise text-4xl sm:text-6xl md:text-7xl font-semibold text-white mb-6 md:mb-8 leading-[1.05] max-w-4xl"
           style={{ letterSpacing: '-0.045em' }}
         >
-          Sua energia não{' '}
-          <br className="hidden sm:block" />
-          <span className="text-quark-gray">
-            precisa ser um aluguel.
-          </span>
-        </motion.h1>
+          Sua conta de luz não precisa ser um aluguel.{' '}
+          <span className="text-quark-gray">Em Maceió, a Quark troca por uma usina sua.</span>
+        </h1>
 
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="text-lg sm:text-xl md:text-2xl text-ink-300 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-lg"
-        >
-          Engenharia financeira e equipamentos Tier 1 para quem não tem tempo a perder. Substitua o dinheiro pago à concessionária pela parcela da sua usina em até 18x sem juros. Solução turnkey completa e sem dor de cabeça.
-        </motion.p>
+        <p className="motion-safe:animate-rise text-lg sm:text-xl md:text-2xl text-ink-300 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-lg">
+          Análise elétrica, equipamento Tier 1 e homologação na Equatorial. O orçamento sai do seu consumo, não de um kit de prateleira.
+        </p>
 
-        {/* CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
+        <button
+          onClick={() => document.getElementById('fatura')?.scrollIntoView({ behavior: 'smooth' })}
+          className="motion-safe:animate-rise group flex items-center justify-center gap-3 w-full sm:w-auto px-10 py-5 font-semibold text-base md:text-lg rounded-full bg-quark-lima text-black hover:brightness-105 transition cursor-pointer"
         >
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => document.getElementById('fatura')?.scrollIntoView({ behavior: 'smooth' })}
-            className="group flex items-center justify-center gap-3 w-full sm:w-auto px-10 py-5 font-semibold text-base md:text-lg rounded-full bg-quark-lima text-black hover:brightness-105 transition cursor-pointer"
-          >
-            Desbloquear minha simulação
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
-          </motion.button>
-        </motion.div>
+          Simular pela minha conta
+          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
+        </button>
 
-        {/* Social proof */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.7 }}
-          className="mt-14 flex items-center justify-center gap-6 opacity-70 hover:opacity-100 transition-all duration-500"
-        >
-          <div className="flex items-center gap-2 text-sm font-medium text-ink-300">
-            <ShieldCheck className="w-5 h-5 text-quark-lima" />
-            <span>Mais de 1.200 sistemas confiados em todo o Brasil</span>
-          </div>
-        </motion.div>
+        <p className="mt-10 md:mt-14 flex items-center justify-center gap-2 text-sm font-medium text-ink-300">
+          <ShieldCheck className="w-5 h-5 text-quark-lima" />
+          PIX, financiamento solar ou cartão em até 18x
+        </p>
       </motion.div>
 
       {/* Seta de scroll visual */}

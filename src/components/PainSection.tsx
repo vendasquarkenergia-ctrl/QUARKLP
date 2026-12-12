@@ -1,119 +1,31 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { TrendingDown, AlertTriangle, Wallet, Calculator, ShieldCheck } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { lazy, Suspense, useId, useMemo, useRef, useState } from 'react';
+import { useInView } from 'motion/react';
+import { Calculator, ShieldCheck } from 'lucide-react';
+import { BILL, clampBill, project } from '../lib/savings';
 
-gsap.registerPlugin(ScrollTrigger);
+// recharts é a maior peça da página: só baixa quando a calculadora está perto de aparecer
+const SavingsChart = lazy(() => import('./SavingsChart'));
 
-const formatCurrencyShort = (value: number) => {
-  if (value >= 1_000_000) return `R$ ${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `R$ ${(value / 1_000).toFixed(0)}k`;
-  return `R$ ${value}`;
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value);
+
+const plural = (years: number) => `${years} ${years === 1 ? 'ano' : 'anos'}`;
+
+type PainSectionProps = {
+  isUnlocked?: boolean;
+  initialBill?: number;
 };
 
-export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolean }) {
-  const [monthlyBill, setMonthlyBill] = useState(500);
+export default function PainSection({ isUnlocked = true, initialBill = 500 }: PainSectionProps) {
+  const [monthlyBill, setMonthlyBill] = useState(() => clampBill(initialBill));
   const [years, setYears] = useState(10);
   const sectionRef = useRef<HTMLElement>(null);
+  const nearView = useInView(sectionRef, { once: true, margin: '300px' });
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Animate title
-      gsap.from('.gsap-title', {
-        scrollTrigger: { trigger: sectionRef.current, start: 'top 80%' },
-        y: 40,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out'
-      });
-
-      // Animate calculator
-      gsap.from('.gsap-calculator', {
-        scrollTrigger: { trigger: sectionRef.current, start: 'top 60%' },
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        delay: 0.2,
-        ease: 'power3.out'
-      });
-
-      // Animate cards with stagger
-      gsap.from('.gsap-card', {
-        scrollTrigger: { trigger: '.gsap-card-container', start: 'top 85%' },
-        y: 40,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: 'power3.out'
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  useEffect(() => {
-    if (isUnlocked && sectionRef.current) {
-      setTimeout(() => {
-        sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
-    }
-  }, [isUnlocked]);
-
-  const { chartData, cumulativeGrid, cumulativeSolar, totalSavings, monthlyAverageWithSolar } = useMemo(() => {
-    const data = [];
-    let cumulativeGridTotal = 0;
-    let cumulativeSolarTotal = 0;
-
-    const INFLATION = 0.04;
-    
-    // Cálculos reais (Lei 14.300)
-    const TARIFF = 0.95; // Tarifa média R$/kWh
-    const estimatedKwh = monthlyBill / TARIFF;
-    
-    // Taxa Fio B atualizada (~30% a 45% do Fio B sobre a energia injetada)
-    // R$ 0.10 a 0.12 por kWh injetado é uma estimativa realista
-    const fioBCost = estimatedKwh * 0.11;
-    const cipCost = 45; // Iluminação Pública média
-    const minimumConnection = 100 * TARIFF; // Custo de Disponibilidade (Trifásico = 100kWh)
-
-    // O cliente paga Fio B + CIP. Se for menor que a taxa mínima da rede, ele paga a mínima.
-    let solarMonthlyBase = fioBCost + cipCost;
-    if (solarMonthlyBase < minimumConnection) {
-      solarMonthlyBase = minimumConnection;
-    }
-
-    for (let i = 0; i <= years; i++) {
-      const currentMonthlyGrid = monthlyBill * Math.pow(1 + INFLATION, i);
-      const currentMonthlySolar = solarMonthlyBase * Math.pow(1 + INFLATION, i);
-
-      data.push({
-        year: `Ano ${i}`,
-        grid: Math.round(currentMonthlyGrid),
-        solar: Math.round(currentMonthlySolar)
-      });
-
-      if (i > 0) {
-        cumulativeGridTotal += (monthlyBill * Math.pow(1 + INFLATION, i - 1)) * 12;
-        cumulativeSolarTotal += (solarMonthlyBase * Math.pow(1 + INFLATION, i - 1)) * 12;
-      }
-    }
-    
-    // Average monthly cost paid to the utility with solar installed
-    const totalMonths = years * 12;
-    const monthlyAverageWithSolar = totalMonths > 0 ? cumulativeSolarTotal / totalMonths : solarMonthlyBase;
-
-    return {
-      chartData: data,
-      cumulativeGrid: Math.round(cumulativeGridTotal),
-      cumulativeSolar: Math.round(cumulativeSolarTotal),
-      totalSavings: Math.round(cumulativeGridTotal - cumulativeSolarTotal),
-      monthlyAverageWithSolar: Math.round(monthlyAverageWithSolar)
-    };
-  }, [monthlyBill, years]);
-
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value);
+  const result = useMemo(
+    () => project(monthlyBill, __SOLAR_BILLS__[(monthlyBill - BILL.min) / BILL.step], years),
+    [monthlyBill, years],
+  );
 
   const painCards = [
     {
@@ -136,18 +48,18 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
   return (
     <section ref={sectionRef} id="pain-section" className="py-16 md:py-32 px-4 md:px-6 bg-transparent relative border-t border-white/[0.02]">
       <div className="max-w-6xl mx-auto">
-        <div className="gsap-title text-center mb-12 md:mb-16">
+        <div className="reveal text-center mb-12 md:mb-16">
           <h2 className="text-4xl md:text-[3.5rem] font-semibold tracking-[-0.04em] text-white mb-6 leading-[1.1]">
-            Faça as contas de quanto você já{' '}
-            <span className="text-quark-alert">perdeu.</span>
+            Faça as contas de quanto você{' '}
+            <span className="text-quark-alert">ainda vai pagar.</span>
           </h2>
           <p className="text-base md:text-xl text-ink-400 max-w-3xl mx-auto leading-relaxed font-sans">
-            A conta de luz é um aluguel eterno que você paga para a concessionária. Descubra exatamente quanto dinheiro você já deixou na mesa.
+            A conta de luz é um aluguel sem fim. Veja quanto ela soma nos próximos anos e quanto disso ficaria no seu bolso com energia solar.
           </p>
         </div>
 
         {/* Calculator Section */}
-        <div className="gsap-calculator max-w-5xl mx-auto bg-white/[0.02] border border-white/[0.05] rounded-[32px] p-5 md:p-10 mb-16 md:mb-24 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl relative overflow-hidden focus-within:border-white/[0.1] transition-colors">
+        <div className="reveal max-w-5xl mx-auto bg-white/[0.02] border border-white/[0.05] rounded-[32px] p-5 md:p-10 mb-16 md:mb-24 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl relative overflow-hidden focus-within:border-white/[0.1] transition-colors">
           {/* Subtle top glow line */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-quark-alert/40 to-transparent" />
 
@@ -161,57 +73,8 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
                 <h3 className="text-xl font-semibold text-white">Calculadora</h3>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex justify-between items-end">
-                  <label className="text-xs md:text-sm font-medium text-ink-400 uppercase tracking-wider">Valor médio da conta</label>
-                  <span className="text-xl md:text-2xl font-bold text-white">{formatCurrency(monthlyBill)}</span>
-                </div>
-                <div className="relative h-7 flex items-center">
-                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-white/10" />
-                  <div
-                    className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-quark-lima"
-                    style={{ width: `${((monthlyBill - 100) / (5000 - 100)) * 100}%` }}
-                  />
-                  <div
-                    className="absolute top-1/2 -translate-y-1/2 w-8 h-8 md:w-6 md:h-6 rounded-full -translate-x-1/2"
-                    style={{
-                      left: `${((monthlyBill - 100) / (5000 - 100)) * 100}%`,
-                      background: '#D1E151'
-                    }}
-                  />
-                  <input
-                    type="range" min="100" max="5000" step="50" value={monthlyBill}
-                    onChange={(e) => setMonthlyBill(Number(e.target.value))}
-                    className="absolute inset-0 w-full opacity-0 cursor-pointer"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex justify-between items-end">
-                  <label className="text-xs md:text-sm font-medium text-ink-400 uppercase tracking-wider">Projeção (Anos)</label>
-                  <span className="text-xl md:text-2xl font-bold text-white">{years} {years === 1 ? 'ano' : 'anos'}</span>
-                </div>
-                <div className="relative h-7 flex items-center">
-                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-white/10" />
-                  <div
-                    className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-quark-lima"
-                    style={{ width: `${((years - 1) / (25 - 1)) * 100}%` }}
-                  />
-                  <div
-                    className="absolute top-1/2 -translate-y-1/2 w-8 h-8 md:w-6 md:h-6 rounded-full -translate-x-1/2"
-                    style={{
-                      left: `${((years - 1) / (25 - 1)) * 100}%`,
-                      background: '#D1E151'
-                    }}
-                  />
-                  <input
-                    type="range" min="1" max="25" step="1" value={years}
-                    onChange={(e) => setYears(Number(e.target.value))}
-                    className="absolute inset-0 w-full opacity-0 cursor-pointer"
-                  />
-                </div>
-              </div>
+              <Slider label="Valor médio da conta" value={monthlyBill} text={formatCurrency(monthlyBill)} {...BILL} onChange={setMonthlyBill} />
+              <Slider label="Projeção (anos)" value={years} text={plural(years)} min={1} max={25} step={1} onChange={setYears} />
             </div>
 
             {/* Results Section - Blurred if not unlocked */}
@@ -222,51 +85,47 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
                 <div className="md:col-span-5 space-y-4 flex flex-col justify-center">
                   {/* Card Sem Solar */}
                   <div className="bg-[#000000]/50 backdrop-blur-sm rounded-2xl p-5 border border-white/[0.03] relative flex flex-col gap-2 overflow-hidden">
-                    <div className="absolute inset-0 hidden" />
                     <div className="relative z-10 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-red-400 uppercase tracking-widest">Sem Solar</span>
-                      <div className="w-2 h-2 rounded-full bg-red-500" />
+                      <span className="text-xs font-semibold text-quark-alert uppercase tracking-widest">Sem Solar</span>
+                      <div className="w-2 h-2 rounded-full bg-quark-alert" />
                     </div>
                     <div className="relative z-10 text-2xl md:text-3xl font-extrabold text-quark-alert tracking-tighter">
-                      {formatCurrency(cumulativeGrid)}
+                      {formatCurrency(result.grid)}
                     </div>
-                    <p className="relative z-10 text-[10px] text-ink-500 font-sans leading-relaxed">
-                      Tarifa + inflação energética de 4% a.a.
+                    <p className="relative z-10 text-xs text-ink-400 font-sans leading-relaxed">
+                      Sua conta de hoje com reajuste de 4% ao ano.
                     </p>
                   </div>
 
                   {/* Card Com Solar */}
                   <div className="bg-[#000000]/50 backdrop-blur-sm rounded-2xl p-5 border border-white/[0.03] relative flex flex-col gap-2 overflow-hidden group">
-                    <div className="absolute inset-0 hidden" />
                     <div className="relative z-10 flex items-center justify-between">
                       <span className="text-xs font-semibold text-quark-lima uppercase tracking-widest">Com Solar</span>
                       <div className="w-2 h-2 rounded-full bg-quark-lima" />
                     </div>
                     <div className="relative z-10 text-2xl md:text-3xl font-extrabold text-quark-lima tracking-tighter">
-                      {formatCurrency(cumulativeSolar)}
+                      {formatCurrency(result.solar)}
                     </div>
                     <div className="relative z-10 mt-1 p-2 bg-quark-lima/5 border border-quark-lima/10 rounded-lg">
-                      <p className="text-[11px] text-ink-300 font-sans leading-tight">
-                        Equivalente a <strong className="text-quark-lima">{formatCurrency(monthlyAverageWithSolar)}/mês</strong>.
+                      <p className="text-xs text-ink-300 font-sans leading-tight">
+                        Equivalente a <strong className="text-quark-lima">{formatCurrency(result.solarMonthlyAvg)}/mês</strong>.
                       </p>
-                      <p className="text-[9px] text-ink-500 font-sans leading-tight mt-1">
-                        *Incluso CIP + Fio B + Encargos Tarifários.
+                      <p className="text-xs text-ink-400 font-sans leading-tight mt-1">
+                        Com taxa mínima, iluminação pública e Fio B. Não inclui o investimento no sistema.
                       </p>
                     </div>
                   </div>
 
                   {/* Card Economia */}
                   <div className="bg-[#000000]/50 backdrop-blur-sm rounded-2xl p-5 border border-quark-lima/20 relative flex flex-col gap-2 overflow-hidden">
-                    <div className="absolute inset-0 hidden" />
                     <div className="relative z-10 flex items-center justify-between">
                       <span className="text-xs font-semibold text-quark-lima uppercase tracking-widest">Economia Total</span>
-                      <span className="text-xs font-bold text-quark-lima">🔥</span>
                     </div>
                     <div className="relative z-10 text-2xl md:text-4xl font-extrabold text-quark-lima tracking-tighter">
-                      {formatCurrency(totalSavings)}
+                      {formatCurrency(result.savings)}
                     </div>
-                    <p className="relative z-10 text-[10px] text-ink-500 font-sans leading-relaxed">
-                      Diferença em {years} {years === 1 ? 'ano' : 'anos'} com energia solar
+                    <p className="relative z-10 text-xs text-ink-400 font-sans leading-relaxed">
+                      Diferença na conta de luz em {plural(years)}
                     </p>
                   </div>
                 </div>
@@ -275,7 +134,7 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
                 <div className="md:col-span-7 h-[300px] md:h-full min-h-[300px] w-full relative flex flex-col justify-center">
                   <div className="absolute top-0 left-0 right-0 flex justify-between items-center mb-4 z-10 px-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-red-500" />
+                      <div className="w-3 h-3 rounded-full bg-quark-alert" />
                       <span className="text-xs font-medium text-ink-300">Sem Solar</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -284,37 +143,11 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
                     </div>
                   </div>
 
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={chartData} margin={{ top: 40, right: 10, left: 10, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="colorGrid" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#FF6961" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#FF6961" stopOpacity={0} />
-                        </linearGradient>
-                        <linearGradient id="colorSolar" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#D1E151" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#D1E151" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <XAxis dataKey="year" stroke="#6E6E73" fontSize={11} tickLine={false} axisLine={false} dy={10} />
-                      <YAxis
-                        stroke="#6E6E73"
-                        fontSize={11}
-                        tickLine={false}
-                        axisLine={false}
-                        tickFormatter={formatCurrencyShort}
-                        width={60}
-                      />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#0B0B0C', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '12px', color: '#fff' }}
-                        itemStyle={{ color: '#fff' }}
-                        formatter={(value: number) => formatCurrency(value)}
-                        labelStyle={{ color: '#A1A1A6', marginBottom: '4px' }}
-                      />
-                      <Area type="monotone" dataKey="grid" name="Sem Solar" stroke="#FF6961" strokeWidth={3} fillOpacity={1} fill="url(#colorGrid)" />
-                      <Area type="monotone" dataKey="solar" name="Com Solar" stroke="#D1E151" strokeWidth={3} fillOpacity={1} fill="url(#colorSolar)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  {nearView && (
+                    <Suspense fallback={null}>
+                      <SavingsChart data={result.chart} />
+                    </Suspense>
+                  )}
                 </div>
 
               </div>
@@ -332,18 +165,18 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
                     </div>
                     
                     <h3 className="text-2xl md:text-3xl font-semibold text-white mb-3  leading-tight">
-                      Sua economia <br/>está oculta.
+                      Veja sua projeção completa.
                     </h3>
                     
                     <p className="text-ink-400 mb-8 text-sm md:text-base leading-relaxed">
-                      Muitas empresas não querem que você veja esses números. Preencha o formulário abaixo para <strong className="text-white">desbloquear a simulação</strong> e descobrir o tamanho do prejuízo na sua conta.
+                      Responda o formulário abaixo para <strong className="text-white">liberar a projeção</strong> com o valor da sua conta: quanto você paga hoje e quanto pagaria com solar.
                     </p>
                     
                     <button 
                       onClick={() => document.getElementById('wizard-form')?.scrollIntoView({ behavior: 'smooth' })}
                       className="w-full bg-quark-lima text-black font-semibold px-6 py-4 rounded-full hover:brightness-110 transition-all flex items-center justify-center gap-3 group"
                     >
-                      Desbloquear Resultado
+                      Liberar minha projeção
                       <svg className="w-5 h-5 group-hover:translate-y-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <polyline points="19 12 12 19 5 12"></polyline>
@@ -356,11 +189,11 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
           </div>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-4 md:gap-6 gsap-card-container">
+        <div className="grid md:grid-cols-3 gap-4 md:gap-6">
           {painCards.map((card, i) => (
             <div
               key={i}
-              className="gsap-card bg-white/[0.02] border border-white/[0.05] p-5 md:p-10 rounded-3xl md:rounded-[2rem] hover:bg-white/[0.05] hover:border-quark-lima/20 hover:-translate-y-2 hover:scale-[1.02] transition-all duration-300 cursor-default group"
+              className="reveal bg-white/[0.02] border border-white/[0.05] p-5 md:p-10 rounded-3xl md:rounded-[2rem] hover:bg-white/[0.05] hover:border-quark-lima/20 hover:-translate-y-2 hover:scale-[1.02] transition-all duration-300 cursor-default group"
             >
               <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-quark-lima/10 flex items-center justify-center mb-6 md:mb-8 border border-quark-lima/20 group-hover:from-quark-lima/30 transition-all duration-300">
                 {card.icon}
@@ -372,5 +205,37 @@ export default function PainSection({ isUnlocked = true }: { isUnlocked?: boolea
         </div>
       </div>
     </section>
+  );
+}
+
+type SliderProps = { label: string; text: string; value: number; min: number; max: number; step: number; onChange: (value: number) => void };
+
+function Slider({ label, text, value, min, max, step, onChange }: SliderProps) {
+  const id = useId();
+  const percent = `${((value - min) / (max - min)) * 100}%`;
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between items-end">
+        <label htmlFor={id} className="text-xs md:text-sm font-medium text-ink-400 uppercase tracking-wider">{label}</label>
+        <span className="text-xl md:text-2xl font-bold text-white">{text}</span>
+      </div>
+      <div className="relative h-11 rounded-full has-[:focus-visible]:outline-2 outline-quark-lima">
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-white/10" />
+        <div className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-quark-lima" style={{ width: percent }} />
+        <div className="absolute top-1/2 -translate-1/2 w-8 h-8 md:w-6 md:h-6 rounded-full bg-quark-lima" style={{ left: percent }} />
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          aria-valuetext={text}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="absolute inset-0 opacity-0"
+          style={{ height: '100%' }}
+        />
+      </div>
+    </div>
   );
 }

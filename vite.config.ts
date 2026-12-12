@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
+import {solarBills} from './scripts/solar-bills.mjs';
 
 // Em dev, serve /api/* com as mesmas funções que a Vercel publica (api/*.ts), para testar o fluxo inteiro localmente.
 const devApi = (): Plugin => ({
@@ -27,6 +28,10 @@ export default defineConfig(({mode}) => {
     plugins: [react(), tailwindcss(), devApi()],
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+      __SOLAR_BILLS__: JSON.stringify(solarBills()),
+    },
+    build: {
+      rollupOptions: {input: ['index.html', 'manutencao.html', 'portal.html']},
     },
     resolve: {
       alias: {

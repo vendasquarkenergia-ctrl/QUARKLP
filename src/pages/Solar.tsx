@@ -1,0 +1,37 @@
+import { useEffect, useState } from 'react';
+import Layout from '../components/Layout';
+import Hero from '../components/Hero';
+import BillSimulator from '../components/BillSimulator';
+import PainSection from '../components/PainSection';
+import WizardForm from '../components/WizardForm';
+import ThankYou from '../components/ThankYou';
+import MaintenanceThankYou from '../components/MaintenanceThankYou';
+
+export default function Solar() {
+  // valor da conta informado no formulário; 0 = pediu manutenção, que não tem simulação
+  const [sentBill, setSentBill] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (sentBill !== null) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [sentBill]);
+
+  return (
+    <Layout page="solar">
+      {sentBill === null ? (
+        <>
+          <Hero />
+          <BillSimulator />
+          <PainSection isUnlocked={false} />
+          <WizardForm onSubmit={setSentBill} />
+        </>
+      ) : sentBill > 0 ? (
+        <>
+          <ThankYou />
+          <PainSection isUnlocked initialBill={sentBill} />
+        </>
+      ) : (
+        <MaintenanceThankYou />
+      )}
+    </Layout>
+  );
+}

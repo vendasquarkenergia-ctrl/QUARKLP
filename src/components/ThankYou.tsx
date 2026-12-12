@@ -22,16 +22,16 @@ export default function ThankYou() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h1 className="text-4xl md:text-6xl font-semibold tracking-[-0.04em] mb-6">Simulação Desbloqueada!</h1>
+          <h1 className="text-4xl md:text-6xl font-semibold tracking-[-0.04em] mb-6">Recebemos seu pedido.</h1>
 
           <p className="text-xl text-ink-400 mb-10 leading-relaxed font-sans">
-            Sua estimativa de economia foi calculada e está disponível logo acima.
+            Sua projeção de economia está logo abaixo.
           </p>
 
           <div className="bg-white/[0.02] border border-white/10 rounded-3xl p-8 mb-12 relative overflow-hidden text-center flex flex-col items-center gap-4 shadow-lg">
             <h4 className="text-xl font-bold text-white">Fique atento ao seu WhatsApp</h4>
             <p className="text-ink-400 font-medium leading-relaxed font-sans max-w-lg">
-              Nossa equipe de especialistas já recebeu seus dados e entrará em contato em instantes para apresentar seu estudo de viabilidade.
+              Um especialista da Quark vai falar com você por lá para apresentar a proposta.
             </p>
           </div>
 

@@ -25,11 +25,11 @@ export default function MaintenanceThankYou() {
           transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
           <h1 className="text-3xl md:text-5xl font-semibold tracking-[-0.04em] mb-4 md:mb-6 text-white">
-            Protocolo Iniciado
+            Recebemos seu pedido.
           </h1>
 
           <p className="text-base md:text-xl text-ink-400 mb-10 leading-relaxed font-sans px-2">
-            Nossos engenheiros estão revisando as especificações do seu inversor e histórico relatado.
+            Nossa equipe técnica vai analisar o que você informou.
           </p>
 
           {/* Notice de urgência — equalizado com o ThankYou solar */}
@@ -39,7 +39,7 @@ export default function MaintenanceThankYou() {
             <div>
               <h4 className="text-lg font-bold text-quark-lima mb-2">Atenção ao seu WhatsApp</h4>
               <p className="text-quark-lima/80 font-medium leading-relaxed font-sans">
-                Nossa equipe técnica já está a postos para agendar sua vistoria. O agendamento é imediato e as datas disponíveis para este mês são limitadas.
+                Falamos com você por lá para combinar a visita e a data.
               </p>
             </div>
           </div>

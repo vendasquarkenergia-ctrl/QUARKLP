@@ -88,7 +88,7 @@ export default function MaintenanceBenefits() {
             <div>
               <h3 className="text-lg md:text-xl font-semibold text-white mb-2 md:mb-3">ROI Acelerado</h3>
               <p className="text-sm text-ink-400 font-sans leading-relaxed">
-                Retorno do investimento garantido ao manter a geração no pico.
+                Painel limpo e inversor revisado geram mais, e o investimento se paga mais cedo.
               </p>
             </div>
           </motion.div>

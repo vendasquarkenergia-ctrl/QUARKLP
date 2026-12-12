@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, CheckCircle2, ChevronRight, Cpu, Activity, ShieldCheck } from 'lucide-react';
-import AnalysisLoader from './AnalysisLoader';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import StepProgress from './StepProgress';
 import { insertLead } from '../lib/leads';
 import { WHATSAPP_URL } from '../lib/constants';
@@ -14,9 +13,7 @@ type MaintenanceFormProps = {
 export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisStep, setAnalysisStep] = useState(0);
-  const [leadSaved, setLeadSaved] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [submitError, setSubmitError] = useState(false);
 
   const updateData = (key: string, value: string) => {
@@ -25,12 +22,13 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
 
   // só avança a partir da etapa renderizada: ignora toque duplo e cliques na etapa que está saindo (animação)
   const nextStep = () => setStep(s => (s === step ? s + 1 : s));
+  const prevStep = () => setStep(s => (s === step ? s - 1 : s));
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isAnalyzing) return;
+    if (isSending) return;
     setSubmitError(false);
-    setIsAnalyzing(true);
+    setIsSending(true);
 
     try {
       const newLeadId = crypto.randomUUID();
@@ -55,24 +53,13 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
       };
 
       await insertLead(newLeadId, leadData);
-      setLeadSaved(true);
+      onSubmit();
     } catch (error) {
       console.error('Erro ao salvar lead de manutenção:', error);
-      setIsAnalyzing(false);
+      setIsSending(false);
       setSubmitError(true);
     }
   };
-
-  useEffect(() => {
-    if (leadSaved) {
-      const timers = [
-        setTimeout(() => setAnalysisStep(1), 1500),
-        setTimeout(() => setAnalysisStep(2), 3000),
-        setTimeout(() => { onSubmit(); }, 4500),
-      ];
-      return () => timers.forEach(clearTimeout);
-    }
-  }, [leadSaved, onSubmit]);
 
   const steps = [
     {
@@ -113,35 +100,20 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
     },
     {
       id: 'contact',
-      question: 'Informe seu Nome e WhatsApp. Nossa engenharia vai analisar esses dados para chegar no seu chat com o diagnóstico prévio pronto.',
+      question: 'Para onde enviamos? Informe seu nome e WhatsApp.',
       type: 'contact',
     },
   ];
 
   const currentStep = steps[step];
 
-  const analysisMessages = [
-    { icon: <Activity className="w-8 h-8 text-blue-400" />, text: 'Analisando histórico de falhas reportadas...' },
-    { icon: <Cpu className="w-8 h-8 text-quark-lima" />, text: 'Cruzando dados com especificações do inversor...' },
-    { icon: <ShieldCheck className="w-8 h-8 text-quark-lima" />, text: 'Gerando protocolo de diagnóstico prévio...' },
-  ];
-
   return (
     <section id="maintenance-form" className="py-24 md:py-32 px-4 md:px-6 relative bg-transparent">
       <div className="max-w-3xl mx-auto">
-        {!isAnalyzing && (
-          <StepProgress currentStep={step} totalSteps={steps.length} stepLabel="Etapa" />
-        )}
+        <StepProgress currentStep={step} totalSteps={steps.length} stepLabel="Etapa" />
 
         <div className="bg-white/[0.02] border border-white/[0.05] rounded-3xl md:rounded-[2.5rem] p-6 md:p-12 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl relative overflow-hidden min-h-[400px] flex flex-col justify-center">
-          <AnimatePresence mode="wait">
-            {isAnalyzing ? (
-              <AnalysisLoader
-                title="Processando Diagnóstico"
-                messages={analysisMessages}
-                currentStep={analysisStep}
-              />
-            ) : (
+          <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
                 initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
@@ -174,6 +146,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       required
                       autoFocus
                       rows={4}
+                      aria-label="Marca do inversor e número de painéis"
                       placeholder={currentStep.placeholder}
                       value={formData[currentStep.id] || ''}
                       onChange={(e) => updateData(currentStep.id, e.target.value)}
@@ -194,7 +167,9 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       <input
                         type="text"
                         required
-                        placeholder="Seu Nome Completo"
+                        aria-label="Seu nome completo"
+                        autoComplete="name"
+                        placeholder="Seu nome completo"
                         value={formData.name || ''}
                         onChange={(e) => updateData('name', e.target.value)}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
@@ -202,7 +177,9 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       <input
                         type="tel"
                         required
-                        placeholder="Seu WhatsApp (com DDD)"
+                        aria-label="WhatsApp com DDD"
+                        autoComplete="tel"
+                        placeholder="WhatsApp (ex: 82 99999-9999)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
@@ -210,10 +187,11 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                     </div>
                     <button
                       type="submit"
+                      disabled={isSending}
                       className="flex items-center justify-center gap-2 md:gap-3 w-full px-8 md:px-10 py-4 md:py-5 rounded-full bg-quark-lima text-black font-semibold text-base md:text-lg transition-all cursor-pointer"
                     >
-                      <CheckCircle2 className="w-5 h-5" />
-                      Receber Diagnóstico Prévio
+                      {isSending ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+                      {isSending ? 'Enviando…' : 'Pedir diagnóstico'}
                     </button>
                     {submitError && (
                       <p role="alert" className="mt-4 text-center text-sm text-quark-alert">
@@ -223,8 +201,16 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                     )}
                   </form>
                 )}
+                {step > 0 && (
+                  <button
+                    type="button"
+                    onClick={prevStep}
+                    className="mt-6 inline-flex items-center gap-2 py-3 text-ink-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" /> Voltar
+                  </button>
+                )}
               </motion.div>
-            )}
           </AnimatePresence>
         </div>
       </div>

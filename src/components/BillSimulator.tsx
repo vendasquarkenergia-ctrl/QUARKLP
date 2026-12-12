@@ -133,11 +133,11 @@ export default function BillSimulator() {
         <p className="text-quark-lima font-mono text-xs md:text-sm uppercase tracking-[0.2em] mb-3">Simulação pela sua conta de luz</p>
         <h2 className="font-heading text-3xl md:text-5xl font-semibold tracking-[-0.04em] leading-tight mb-4">Descubra o sistema ideal <span className="text-quark-gray">e quanto você economiza.</span></h2>
         <p className="text-ink-400 text-base md:text-lg mb-8 md:mb-12">
-          Envie a foto ou o PDF da sua fatura (ou digite o consumo) e veja na hora o sistema indicado e a economia estimada: redução de até 95% na conta.
+          Envie a foto ou o PDF da sua fatura (ou digite o consumo) e veja na hora o sistema indicado e a economia estimada: até 80% de redução na conta.
         </p>
 
         <div className={card}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
               {(step === 'inicio' || step === 'manual') && (
                 <>
@@ -147,6 +147,7 @@ export default function BillSimulator() {
                       Autorizo a Quark Energia a usar os dados da minha conta de luz para esta simulação e a guardá-los, com acesso restrito à equipe, para preparar minha proposta, conforme a LGPD.
                     </span>
                   </label>
+                  {!consent && <p className="-mt-3 mb-5 text-sm text-quark-lima">Marque a autorização para liberar a simulação.</p>}
                 </>
               )}
 
@@ -167,7 +168,6 @@ export default function BillSimulator() {
                       <span className="block text-sm text-ink-400">Consumo em kWh e valor da conta</span>
                     </span>
                   </button>
-                  {!consent && <p className="text-sm text-ink-500">Marque a autorização acima para continuar.</p>}
                 </div>
               )}
 

@@ -1,44 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Cpu, Satellite, FileText } from 'lucide-react';
-import AnalysisLoader from './AnalysisLoader';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import StepProgress from './StepProgress';
 import { insertLead } from '../lib/leads';
 import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
 
 type WizardFormProps = {
-  onSubmit: () => void;
+  /** valor da conta em R$; 0 quando o pedido é de manutenção */
+  onSubmit: (bill: number) => void;
 };
+
+const UFS = 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
 
 export default function WizardForm({ onSubmit }: WizardFormProps) {
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState<Record<string, string>>({});
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisStep, setAnalysisStep] = useState(0);
-  const [leadSaved, setLeadSaved] = useState(false);
+  const [formData, setFormData] = useState<Record<string, string>>({ state: 'AL' });
+  const [isSending, setIsSending] = useState(false);
   const [submitError, setSubmitError] = useState(false);
 
-  const [states, setStates] = useState<{ id: number; sigla: string; nome: string }[]>([]);
   const [cities, setCities] = useState<{ id: number; nome: string }[]>([]);
-
-  useEffect(() => {
-    fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome')
-      .then(res => res.json())
-      .then(data => setStates(data))
-      .catch(console.error);
-  }, []);
+  const [citiesFailed, setCitiesFailed] = useState(false);
 
   useEffect(() => {
     const abortController = new AbortController();
     if (formData.state) {
+      setCities([]);
+      setCitiesFailed(false);
       fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${formData.state}/municipios?orderBy=nome`, { signal: abortController.signal })
-        .then(res => res.json())
+        .then(res => (res.ok ? res.json() : Promise.reject(new Error(`IBGE ${res.status}`))))
         .then(data => setCities(data))
-        .catch(err => { if (err.name !== 'AbortError') console.error(err); });
+        .catch(err => { if (err.name !== 'AbortError') setCitiesFailed(true); });
     }
     return () => abortController.abort();
   }, [formData.state]);
+
+  const isMaintenance = formData.service === 'Manutenção ou Limpeza';
 
   const updateData = (key: string, value: string) => {
     setFormData(prev => ({ ...prev, [key]: value }));
@@ -46,13 +43,13 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
 
   // só avança a partir da etapa renderizada: ignora toque duplo e cliques na etapa que está saindo (animação)
   const nextStep = () => setStep(s => (s === step ? s + 1 : s));
-  const prevStep = () => setStep(s => Math.max(0, s - 1));
+  const prevStep = () => setStep(s => (s !== step ? s : isMaintenance ? 0 : s - 1));
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isAnalyzing) return;
+    if (isSending) return;
     setSubmitError(false);
-    setIsAnalyzing(true);
+    setIsSending(true);
 
     try {
       const newLeadId = crypto.randomUUID();
@@ -60,8 +57,8 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
         id: newLeadId,
         name: formData.name || 'Não informado',
         phone: formData.whatsapp || 'Não informado',
-        city: `${formData.city || 'Não informado'} - ${formData.state || ''}`,
-        value: Number(formData.bill || 0),
+        city: formData.city ? `${formData.city} - ${formData.state}` : 'Não informado',
+        value: isMaintenance ? 0 : Number(formData.bill || 0),
         monthlyConsumption: 0,
         status: 'Lead',
         assignee: 'Sistema',
@@ -72,7 +69,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
           action: 'Criação',
           details: `Lead cadastrado via Landing Page (Orçamento).
 Serviço: ${formData.service || 'Não informado'}
-Estado/Cidade: ${formData.state || ''} - ${formData.city || ''}
+Cidade: ${formData.city ? `${formData.city} - ${formData.state}` : 'Não informado'}
 Fatura Média: R$ ${formData.bill || '0'}
 Telhado: ${formData.roofType || 'Não informado'}
 Aumento de Consumo: ${formData.consumptionIncrease || 'Não informado'}
@@ -85,24 +82,13 @@ Observação: ${formData.observation || 'Nenhuma'}`,
       };
 
       await insertLead(newLeadId, leadData);
-      setLeadSaved(true);
+      onSubmit(isMaintenance ? 0 : leadData.value);
     } catch (error) {
       console.error('Erro ao salvar lead no Supabase:', error);
-      setIsAnalyzing(false);
+      setIsSending(false);
       setSubmitError(true);
     }
   };
-
-  useEffect(() => {
-    if (leadSaved) {
-      const timers = [
-        setTimeout(() => setAnalysisStep(1), 1500),
-        setTimeout(() => setAnalysisStep(2), 3000),
-        setTimeout(() => { onSubmit(); }, 4500),
-      ];
-      return () => timers.forEach(clearTimeout);
-    }
-  }, [leadSaved, onSubmit]);
 
   const steps: { id: string; question: string; type: string; options?: string[]; onSelect?: (val: string) => void; placeholder?: string }[] = [
     {
@@ -150,7 +136,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
       type: 'choice',
       options: [
         'Segurança e garantia real de que a empresa não vai sumir em 2 anos',
-        'Condições facilitadas de pagamento (18x sem juros no cartão ou financiamento)',
+        'Condições facilitadas de pagamento (até 18x no cartão ou financiamento)',
         'Equipamentos de altíssima qualidade (Tier 1) e instalação sem risco de vazamento',
         'Pós-venda ativo com manutenção e monitoramento contínuo'
       ],
@@ -161,28 +147,19 @@ Observação: ${formData.observation || 'Nenhuma'}`,
     },
     {
       id: 'contact',
-      question: 'Para receber sua projeção financeira, informe seu Nome e WhatsApp de contato.',
+      question: 'Para onde enviamos? Informe seu nome e WhatsApp.',
       type: 'contact',
     },
   ];
 
   const currentStep = steps[step];
 
-  const analysisMessages = [
-    { icon: <Satellite className="w-8 h-8 text-blue-400" />, text: 'Conectando a dados de satélite da sua região...' },
-    { icon: <Cpu className="w-8 h-8 text-quark-lima" />, text: 'Calculando incidência solar e dimensionamento...' },
-    { icon: <FileText className="w-8 h-8 text-quark-lima" />, text: 'Gerando pré-projeto e projeção financeira...' },
-  ];
-
-  // Steps intermediários (1 a 4) permitem voltar
-  const canGoBack = !isAnalyzing && step > 0 && step < steps.length - 1 && currentStep.type !== 'choice';
+  const canGoBack = step > 0 && currentStep.type === 'choice';
 
   return (
     <section id="wizard-form" className="py-16 md:py-32 px-4 md:px-6 relative bg-transparent">
       <div className="max-w-3xl mx-auto">
-        {!isAnalyzing && (
-          <StepProgress currentStep={step} totalSteps={steps.length} />
-        )}
+        <StepProgress currentStep={step} totalSteps={steps.length} />
 
         <motion.div
           layout
@@ -191,14 +168,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
           {/* Subtle inner glow */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
-          <AnimatePresence mode="wait">
-            {isAnalyzing ? (
-              <AnalysisLoader
-                title="Processando Dados"
-                messages={analysisMessages}
-                currentStep={analysisStep}
-              />
-            ) : (
+          <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
                 layout
@@ -226,80 +196,49 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                   </div>
                 )}
 
-                {(currentStep.type === 'text' || currentStep.type === 'textarea') && (
-                  <form onSubmit={(e) => { e.preventDefault(); nextStep(); }} className="space-y-4 md:space-y-6">
-                    {currentStep.type === 'text' ? (
-                      <input
-                        type="text"
-                        required
-                        autoFocus
-                        placeholder={currentStep.placeholder}
-                        value={formData[currentStep.id] || ''}
-                        onChange={(e) => updateData(currentStep.id, e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
-                      />
-                    ) : (
-                      <textarea
-                        required
-                        autoFocus
-                        rows={4}
-                        placeholder={currentStep.placeholder}
-                        value={formData[currentStep.id] || ''}
-                        onChange={(e) => updateData(currentStep.id, e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all resize-none text-white placeholder:text-ink-500 font-sans"
-                      />
-                    )}
-                    <div className="flex items-center gap-3">
-                      {canGoBack && (
-                        <button
-                          type="button"
-                          aria-label="Voltar"
-                          onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
-                        >
-                          <ArrowLeft className="w-4 h-4" />
-                        </button>
-                      )}
-                      <button
-                        type="submit"
-                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima hover:text-white transition-colors cursor-pointer"
-                      >
-                        Continuar <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
-                      </button>
-                    </div>
-                  </form>
-                )}
-
                 {currentStep.type === 'location_and_bill' && (
                   <form onSubmit={(e) => { e.preventDefault(); nextStep(); }} className="space-y-4 md:space-y-6">
                     <div className="grid md:grid-cols-2 gap-4">
                       <select
                         required
-                        value={formData.state || ''}
+                        aria-label="Estado"
+                        value={formData.state}
                         onChange={(e) => {
                           updateData('state', e.target.value);
                           updateData('city', ''); // reset city when state changes
                         }}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none"
                       >
-                        <option value="" disabled className="text-ink-900">Selecione o Estado</option>
-                        {states.map(state => (
-                          <option key={state.id} value={state.sigla} className="text-ink-900">{state.nome}</option>
+                        {UFS.map(uf => (
+                          <option key={uf} value={uf} className="text-ink-900">{uf}</option>
                         ))}
                       </select>
                       
-                      <select
-                        required
-                        disabled={!formData.state || cities.length === 0}
-                        value={formData.city || ''}
-                        onChange={(e) => updateData('city', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none disabled:opacity-50"
-                      >
-                        <option value="" disabled className="text-ink-900">Selecione a Cidade</option>
-                        {cities.map(city => (
-                          <option key={city.id} value={city.nome} className="text-ink-900">{city.nome}</option>
-                        ))}
-                      </select>
+                      {citiesFailed ? (
+                        <input
+                          type="text"
+                          required
+                          aria-label="Cidade"
+                          placeholder="Sua cidade"
+                          value={formData.city || ''}
+                          onChange={(e) => updateData('city', e.target.value)}
+                          className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none disabled:opacity-50 placeholder:text-ink-500"
+                        />
+                      ) : (
+                        <select
+                          required
+                          aria-label="Cidade"
+                          disabled={cities.length === 0}
+                          value={formData.city || ''}
+                          onChange={(e) => updateData('city', e.target.value)}
+                          className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none disabled:opacity-50"
+                        >
+                          <option value="" disabled className="text-ink-900">{cities.length ? 'Selecione a cidade' : 'Carregando cidades…'}</option>
+                          {cities.map(city => (
+                            <option key={city.id} value={city.nome} className="text-ink-900">{city.nome}</option>
+                          ))}
+                        </select>
+                      )}
                     </div>
 
                     <div className="relative">
@@ -307,6 +246,9 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       <input
                         type="number"
                         required
+                        min={1}
+                        inputMode="decimal"
+                        aria-label="Valor médio da fatura mensal em reais"
                         placeholder="Valor médio da fatura mensal"
                         value={formData.bill || ''}
                         onChange={(e) => updateData('bill', e.target.value)}
@@ -315,19 +257,17 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                     </div>
 
                     <div className="flex items-center gap-3">
-                      {canGoBack && (
-                        <button
-                          type="button"
-                          aria-label="Voltar"
-                          onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
-                        >
-                          <ArrowLeft className="w-4 h-4" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        aria-label="Voltar"
+                        onClick={prevStep}
+                        className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                      </button>
                       <button
                         type="submit"
-                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima transition-colors cursor-pointer"
                       >
                         Continuar <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                       </button>
@@ -339,6 +279,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                   <form onSubmit={(e) => { e.preventDefault(); nextStep(); }} className="space-y-4 md:space-y-6">
                     <select
                       required
+                      aria-label="Tipo de telhado"
                       value={formData.roofType || ''}
                       onChange={(e) => updateData('roofType', e.target.value)}
                       className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none"
@@ -354,6 +295,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                     <textarea
                       required
                       rows={3}
+                      aria-label="Previsão de aumento de consumo"
                       placeholder="Pretende aumentar o consumo? (Ex: Comprar ar-condicionado, carro elétrico, etc)"
                       value={formData.consumptionIncrease || ''}
                       onChange={(e) => updateData('consumptionIncrease', e.target.value)}
@@ -361,19 +303,17 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                     />
 
                     <div className="flex items-center gap-3">
-                      {canGoBack && (
-                        <button
-                          type="button"
-                          aria-label="Voltar"
-                          onClick={prevStep}
-                          className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
-                        >
-                          <ArrowLeft className="w-4 h-4" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        aria-label="Voltar"
+                        onClick={prevStep}
+                        className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                      </button>
                       <button
                         type="submit"
-                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima hover:text-white transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima transition-colors cursor-pointer"
                       >
                         Continuar <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                       </button>
@@ -387,7 +327,9 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       <input
                         type="text"
                         required
-                        placeholder="Seu Nome Completo"
+                        aria-label="Seu nome completo"
+                        autoComplete="name"
+                        placeholder="Seu nome completo"
                         value={formData.name || ''}
                         onChange={(e) => updateData('name', e.target.value)}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
@@ -395,13 +337,16 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       <input
                         type="tel"
                         required
-                        placeholder="WhatsApp (ex: 11 99999-9999)"
+                        aria-label="WhatsApp com DDD"
+                        autoComplete="tel"
+                        placeholder="WhatsApp (ex: 82 99999-9999)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
                       />
                       <input
                         type="text"
+                        aria-label="Observação (opcional)"
                         placeholder="Alguma observação sobre seu telhado ou negócio? (Opcional)"
                         value={formData.observation || ''}
                         onChange={(e) => updateData('observation', e.target.value)}
@@ -419,10 +364,11 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       </button>
                       <button
                         type="submit"
+                        disabled={isSending}
                         className="flex-1 flex items-center justify-center gap-2 md:gap-3 w-full px-6 md:px-8 py-4 md:py-6 rounded-full bg-quark-lima text-black font-semibold text-lg md:text-xl transition-all cursor-pointer"
                       >
-                        <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />
-                        Solicitar Estudo de Viabilidade
+                        {isSending ? <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin" /> : <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />}
+                        {isSending ? 'Enviando…' : 'Receber proposta'}
                       </button>
                     </div>
                     {submitError && (
@@ -433,8 +379,16 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                     )}
                   </form>
                 )}
+                {canGoBack && (
+                  <button
+                    type="button"
+                    onClick={prevStep}
+                    className="mt-6 inline-flex items-center gap-2 py-3 text-ink-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" /> Voltar
+                  </button>
+                )}
               </motion.div>
-            )}
           </AnimatePresence>
         </motion.div>
       </div>
