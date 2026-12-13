@@ -5,6 +5,7 @@ import StepProgress from './StepProgress';
 import { insertLead } from '../lib/leads';
 import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
+import { isLikelyBot } from '../lib/antibot';
 
 type WizardFormProps = {
   /** valor da conta em R$; 0 quando o pedido é de manutenção */
@@ -18,6 +19,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
   const [formData, setFormData] = useState<Record<string, string>>({ state: 'AL' });
   const [isSending, setIsSending] = useState(false);
   const [submitError, setSubmitError] = useState(false);
+  const [openedAt] = useState(() => Date.now());
 
   const [cities, setCities] = useState<{ id: number; nome: string }[]>([]);
   const [citiesFailed, setCitiesFailed] = useState(false);
@@ -48,6 +50,11 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSending) return;
+    // robô: finge sucesso sem gravar nada e sem mensagem de erro
+    if (isLikelyBot(new FormData(e.currentTarget).get('website'), Date.now() - openedAt)) {
+      onSubmit(isMaintenance ? 0 : Number(formData.bill || 0));
+      return;
+    }
     setSubmitError(false);
     setIsSending(true);
 
@@ -343,6 +350,15 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
+                      />
+                      {/* honeypot: fora da tela e fora da tabulação; pessoa nunca preenche */}
+                      <input
+                        type="text"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="absolute left-[-9999px] top-0 h-px w-px overflow-hidden opacity-0"
                       />
                       <input
                         type="text"

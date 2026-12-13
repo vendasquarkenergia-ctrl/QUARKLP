@@ -5,6 +5,7 @@ import StepProgress from './StepProgress';
 import { insertLead } from '../lib/leads';
 import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
+import { isLikelyBot } from '../lib/antibot';
 
 type MaintenanceFormProps = {
   onSubmit: () => void;
@@ -15,6 +16,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [isSending, setIsSending] = useState(false);
   const [submitError, setSubmitError] = useState(false);
+  const [openedAt] = useState(() => Date.now());
 
   const updateData = (key: string, value: string) => {
     setFormData(prev => ({ ...prev, [key]: value }));
@@ -27,6 +29,11 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSending) return;
+    // robô: finge sucesso sem gravar nada e sem mensagem de erro
+    if (isLikelyBot(new FormData(e.currentTarget).get('website'), Date.now() - openedAt)) {
+      onSubmit();
+      return;
+    }
     setSubmitError(false);
     setIsSending(true);
 
@@ -183,6 +190,15 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
+                      />
+                      {/* honeypot: fora da tela e fora da tabulação; pessoa nunca preenche */}
+                      <input
+                        type="text"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="absolute left-[-9999px] top-0 h-px w-px overflow-hidden opacity-0"
                       />
                     </div>
                     <button
