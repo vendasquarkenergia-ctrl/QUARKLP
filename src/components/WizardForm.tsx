@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import StepProgress from './StepProgress';
 import { insertLead } from '../lib/leads';
+import { readUtm } from '../lib/utm';
 import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
 
@@ -64,6 +65,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
         assignee: 'Sistema',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        utm: readUtm(),
         history: [{
           id: Date.now().toString(),
           action: 'Criação',
