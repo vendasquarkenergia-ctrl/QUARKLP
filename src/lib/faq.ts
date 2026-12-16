@@ -30,7 +30,7 @@ export const FAQ_HOME: FaqItem[] = [
   },
   {
     q: 'Como funciona o orçamento?',
-    a: 'O orçamento sai do seu consumo, com simulação de fluxo de caixa e as opções de pagamento. O valor final só é fechado depois do diagnóstico técnico.',
+    a: 'O orçamento sai do seu consumo e das opções de pagamento. O valor final só é fechado depois do diagnóstico técnico.',
   },
   {
     q: 'E depois da instalação?',
@@ -41,7 +41,7 @@ export const FAQ_HOME: FaqItem[] = [
 export const FAQ_MANUTENCAO: FaqItem[] = [
   {
     q: 'O que a manutenção inclui?',
-    a: 'Limpeza dos módulos, análise termográfica, revisão elétrica e verificação do inversor. O objetivo é devolver ao sistema a geração do primeiro dia — ou chegar perto dela.',
+    a: 'Limpeza dos módulos, análise termográfica, revisão elétrica e verificação do inversor.',
   },
   {
     q: 'Como peço o diagnóstico?',
