@@ -84,15 +84,15 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
     },
     {
       id: 'structure',
-      question: 'Qual a marca do seu inversor e quantos painéis compõem sua usina?',
+      question: 'Qual é a marca do inversor e quantos painéis o sistema tem?',
       type: 'textarea',
-      placeholder: 'Ex: Inversor Growatt, 12 painéis.',
+      placeholder: 'Ex.: 12 painéis.',
     },
     {
       id: 'urgency',
-      question: 'A manutenção é para uma residência, comércio ou usina de solo?',
+      question: 'O sistema é residencial, comercial ou de solo?',
       type: 'choice',
-      options: ['Residência', 'Comércio / Indústria', 'Usina de Solo'],
+      options: ['Residência', 'Comércio / Indústria', 'Usina de solo'],
       onSelect: (val: string) => {
         updateData('urgency', val);
         nextStep();
@@ -179,7 +179,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                         required
                         aria-label="WhatsApp com DDD"
                         autoComplete="tel"
-                        placeholder="WhatsApp (ex: 82 99999-9999)"
+                        placeholder="WhatsApp (ex.: 82 99999-9999)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
@@ -191,7 +191,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       className="flex items-center justify-center gap-2 md:gap-3 w-full px-8 md:px-10 py-4 md:py-5 rounded-full bg-quark-lima text-black font-semibold text-base md:text-lg transition-all cursor-pointer"
                     >
                       {isSending ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
-                      {isSending ? 'Enviando…' : 'Pedir diagnóstico'}
+                      {isSending ? 'Enviando…' : 'Pedir avaliação'}
                     </button>
                     {submitError && (
                       <p role="alert" className="mt-4 text-center text-sm text-quark-alert">

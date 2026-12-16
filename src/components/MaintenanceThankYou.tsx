@@ -29,7 +29,7 @@ export default function MaintenanceThankYou() {
           </h1>
 
           <p className="text-base md:text-xl text-ink-400 mb-10 leading-relaxed font-sans px-2">
-            Nossa equipe técnica vai analisar o que você informou.
+            Nossa equipe vai analisar o que você informou.
           </p>
 
           {/* Notice de urgência — equalizado com o ThankYou solar */}
@@ -37,9 +37,9 @@ export default function MaintenanceThankYou() {
             <div className="absolute top-0 left-0 w-1 h-full bg-quark-lima" />
             <AlertCircle className="w-8 h-8 text-quark-lima shrink-0 mt-1" />
             <div>
-              <h4 className="text-lg font-bold text-quark-lima mb-2">Atenção ao seu WhatsApp</h4>
+              <h4 className="text-lg font-bold text-quark-lima mb-2">Retorno pelo WhatsApp</h4>
               <p className="text-quark-lima/80 font-medium leading-relaxed font-sans">
-                Falamos com você por lá para combinar a visita e a data.
+                Nossa equipe fala com você por lá.
               </p>
             </div>
           </div>

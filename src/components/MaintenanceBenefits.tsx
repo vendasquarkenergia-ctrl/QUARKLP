@@ -33,7 +33,7 @@ export default function MaintenanceBenefits() {
             </span>
           </h2>
           <p className="text-base md:text-lg text-ink-400 max-w-2xl mx-auto leading-relaxed font-sans">
-            Protocolo técnico completo para devolver ao seu sistema a performance do dia da instalação — ou melhor.
+            Limpeza, termografia e revisão elétrica, com relatório do que encontramos.
           </p>
         </motion.div>
 
@@ -54,9 +54,9 @@ export default function MaintenanceBenefits() {
           >
             <ShieldCheck className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
-              <h3 className="text-xl md:text-2xl font-semibold text-white mb-2 md:mb-3">Segurança Operacional</h3>
+              <h3 className="text-xl md:text-2xl font-semibold text-white mb-2 md:mb-3">Diagnóstico e prevenção</h3>
               <p className="text-sm md:text-base text-ink-400 font-sans leading-relaxed">
-                Prevenção contra microfissuras, superaquecimento e falhas no inversor. Protegemos seu investimento contra danos irreversíveis que podem custar milhares de reais.
+                A termografia procura pontos de superaquecimento. A revisão elétrica confere conexões e o inversor.
               </p>
             </div>
           </motion.div>
@@ -70,9 +70,9 @@ export default function MaintenanceBenefits() {
           >
             <Zap className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
-              <h3 className="text-lg md:text-xl font-semibold text-white mb-2 md:mb-3">Eficiência Máxima</h3>
+              <h3 className="text-lg md:text-xl font-semibold text-white mb-2 md:mb-3">Limpeza do painel</h3>
               <p className="text-sm text-ink-400 font-sans leading-relaxed">
-                Remoção de sujidade incrustada que bloqueia a captação solar.
+                Remoção de sujeira que pode reduzir a captação de luz.
               </p>
             </div>
           </motion.div>
@@ -86,9 +86,9 @@ export default function MaintenanceBenefits() {
           >
             <TrendingUp className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
-              <h3 className="text-lg md:text-xl font-semibold text-white mb-2 md:mb-3">ROI Acelerado</h3>
+              <h3 className="text-lg md:text-xl font-semibold text-white mb-2 md:mb-3">Revisão do inversor</h3>
               <p className="text-sm text-ink-400 font-sans leading-relaxed">
-                Painel limpo e inversor revisado geram mais, e o investimento se paga mais cedo.
+                Painel limpo e inversor revisado ajudam a manter a geração.
               </p>
             </div>
           </motion.div>
@@ -102,9 +102,9 @@ export default function MaintenanceBenefits() {
           >
             <Activity className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
-              <h3 className="text-xl md:text-2xl font-semibold text-white mb-2 md:mb-3">Diagnóstico Preciso</h3>
+              <h3 className="text-xl md:text-2xl font-semibold text-white mb-2 md:mb-3">Diagnóstico</h3>
               <p className="text-sm md:text-base text-ink-400 font-sans leading-relaxed">
-                Análise termográfica e elétrica completa. Identificamos anomalias antes que elas se tornem problemas graves, garantindo a longevidade do seu sistema.
+                Análise termográfica e elétrica. Mostramos o que encontrarmos e o que recomendamos.
               </p>
             </div>
           </motion.div>
