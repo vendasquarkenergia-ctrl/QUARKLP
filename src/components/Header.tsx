@@ -1,6 +1,6 @@
 import { Zap, Settings, User } from 'lucide-react';
 
-export type Page = 'solar' | 'manutencao' | 'portal';
+export type Page = 'solar' | 'manutencao' | 'portal' | 'residencial' | 'empresas' | 'lei14300';
 
 const items = [
   { id: 'solar', href: '/', label: 'Instalação Solar', labelMobile: 'Solar', icon: Zap },

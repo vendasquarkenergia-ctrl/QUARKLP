@@ -7,7 +7,14 @@ import { createServer } from 'vite';
 const ROOT = '<div id="root"></div>';
 const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 try {
-  for (const [file, page] of [['index', 'Solar'], ['manutencao', 'Manutencao'], ['portal', 'Portal']]) {
+  for (const [file, page] of [
+    ['index', 'Solar'],
+    ['manutencao', 'Manutencao'],
+    ['portal', 'Portal'],
+    ['energia-solar-residencial-maceio', 'EnergiaSolarResidencialMaceio'],
+    ['energia-solar-para-empresas-maceio', 'EnergiaSolarParaEmpresasMaceio'],
+    ['lei-14300-alagoas', 'Lei14300Alagoas'],
+  ]) {
     const path = `dist/${file}.html`;
     const html = await readFile(path, 'utf8');
     const { default: Page } = await vite.ssrLoadModule(`/src/pages/${page}.tsx`);

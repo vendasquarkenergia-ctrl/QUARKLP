@@ -31,7 +31,16 @@ export default defineConfig(({mode}) => {
       __SOLAR_BILLS__: JSON.stringify(solarBills()),
     },
     build: {
-      rollupOptions: {input: ['index.html', 'manutencao.html', 'portal.html']},
+      rollupOptions: {
+        input: [
+          'index.html',
+          'manutencao.html',
+          'portal.html',
+          'energia-solar-residencial-maceio.html',
+          'energia-solar-para-empresas-maceio.html',
+          'lei-14300-alagoas.html',
+        ],
+      },
     },
     resolve: {
       alias: {
