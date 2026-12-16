@@ -7,7 +7,7 @@ export default function MaintenanceHero() {
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20 md:pt-40 md:pb-32 flex flex-col items-center text-center">
         <p className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-white/10 bg-white/5 mb-8 md:mb-10 text-[11px] md:text-[13px] font-medium text-ink-300">
           <Settings className="w-3.5 h-3.5 text-quark-lima" />
-          Manutenção de energia solar em Maceió
+          Manutenção de energia solar
         </p>
 
         <h1

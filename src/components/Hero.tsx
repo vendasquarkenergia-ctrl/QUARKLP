@@ -62,7 +62,7 @@ export default function Hero() {
       >
         <p className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-white/15 bg-white/5 mb-8 md:mb-10 text-[11px] md:text-[13px] font-medium text-ink-200">
           <span className="w-2 h-2 rounded-full bg-quark-lima" />
-          Energia solar em Maceió, Alagoas
+          Energia solar com projeto e homologação
         </p>
 
         <h1
@@ -70,7 +70,7 @@ export default function Hero() {
           style={{ letterSpacing: '-0.045em' }}
         >
           Sua conta de luz não precisa ser um aluguel.{' '}
-          <span className="text-quark-gray">Em Maceió, a Quark troca por uma usina sua.</span>
+          <span className="text-quark-gray">A Quark troca por uma usina sua.</span>
         </h1>
 
         <p className="motion-safe:animate-rise text-lg sm:text-xl md:text-2xl text-ink-300 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-lg">
