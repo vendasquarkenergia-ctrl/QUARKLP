@@ -14,7 +14,7 @@ export const FAQ_HOME: FaqItem[] = [
   },
   {
     q: 'Como vocês calculam quanto eu vou economizar?',
-    a: 'A análise elétrica do seu consumo vem antes do orçamento, e o número que vale é o do seu caso — não uma média de mercado. O valor final é fechado depois do diagnóstico técnico.',
+    a: 'A análise elétrica do seu consumo vem antes do orçamento, e o número que vale é o do seu caso — não uma média de mercado.',
   },
   {
     q: 'A Quark cuida da homologação na Equatorial?',
@@ -30,7 +30,7 @@ export const FAQ_HOME: FaqItem[] = [
   },
   {
     q: 'Como funciona o orçamento?',
-    a: 'O orçamento sai do seu consumo e das opções de pagamento. O valor final só é fechado depois do diagnóstico técnico.',
+    a: 'O orçamento é feito depois da análise elétrica do seu consumo, com as opções de pagamento: PIX, financiamento solar ou cartão em até 18x.',
   },
   {
     q: 'E depois da instalação?',
