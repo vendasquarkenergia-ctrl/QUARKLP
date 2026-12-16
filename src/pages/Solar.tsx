@@ -6,6 +6,8 @@ import PainSection from '../components/PainSection';
 import WizardForm from '../components/WizardForm';
 import ThankYou from '../components/ThankYou';
 import MaintenanceThankYou from '../components/MaintenanceThankYou';
+import Faq from '../components/Faq';
+import { FAQ_HOME } from '../lib/faq';
 
 export default function Solar() {
   // valor da conta informado no formulário; 0 = pediu manutenção, que não tem simulação
@@ -22,6 +24,7 @@ export default function Solar() {
           <Hero />
           <BillSimulator />
           <PainSection isUnlocked={false} />
+          <Faq items={FAQ_HOME} />
           <WizardForm onSubmit={setSentBill} />
         </>
       ) : sentBill > 0 ? (
