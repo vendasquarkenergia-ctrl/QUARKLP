@@ -1,104 +1,16 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  BarChart3, 
-  Wrench, 
-  Receipt, 
-  Activity, 
-  ArrowRight,
-  HelpCircle,
-  MessageCircle,
-  ShieldCheck,
-  Zap,
-  ChevronDown,
-  Clock
-} from 'lucide-react';
+import { Activity, ArrowRight, MessageCircle, ChevronDown } from 'lucide-react';
 import { WHATSAPP_URL } from '../lib/constants';
 
 const bentoItems = [
   {
-    colSpan: "md:col-span-2 lg:col-span-2",
-    rowSpan: "md:row-span-2",
+    colSpan: "md:col-span-3 lg:col-span-4",
+    rowSpan: "md:row-span-1",
     icon: <Activity className="w-5 h-5 text-quark-lima" />,
-    title: "Geração em Tempo Real",
-    label: "MONITORAMENTO",
-    description: "Acompanhe cada kWh gerado pelo seu sistema com gráficos detalhados e atualizações ao vivo. Saiba exatamente o quanto sua usina está produzindo agora.",
-    visual: (
-      <div className="mt-8 flex flex-col gap-4">
-        <div className="flex items-end gap-2">
-          <span className="text-5xl md:text-6xl font-heading font-bold text-white tracking-tighter">1.245</span>
-          <span className="text-quark-lima font-mono text-sm tracking-widest pb-1.5">kWh</span>
-        </div>
-        <div className="h-24 w-full flex items-end gap-1.5 opacity-80">
-          {[40, 60, 45, 80, 50, 90, 75, 100, 65, 85, 55, 70].map((h, i) => (
-            <motion.div 
-              key={i}
-              initial={{ height: 0 }}
-              whileInView={{ height: `${h}%` }}
-              transition={{ duration: 0.8, delay: i * 0.05, ease: "easeOut" }}
-              viewport={{ once: true }}
-              className="flex-1 bg-quark-lima rounded-t-sm"
-            />
-          ))}
-        </div>
-      </div>
-    )
-  },
-  {
-    colSpan: "md:col-span-1 lg:col-span-1",
-    rowSpan: "md:row-span-1",
-    icon: <Receipt className="w-5 h-5 text-quark-lima" />,
-    title: "Economia Acumulada",
-    label: "FINANCEIRO",
-    description: "Visualize o impacto real no seu bolso e o histórico detalhado de todas as suas faturas.",
-    visual: (
-      <div className="mt-6">
-        <div className="text-3xl font-heading font-bold text-white tracking-tight">R$ 14.850<span className="text-ink-500 text-lg">,00</span></div>
-        <div className="text-xs font-mono text-quark-lima mt-2 tracking-wider flex items-center gap-1">
-          <ArrowRight className="w-3 h-3 -rotate-45" /> ECONOMIA TOTAL
-        </div>
-      </div>
-    )
-  },
-  {
-    colSpan: "md:col-span-1 lg:col-span-1",
-    rowSpan: "md:row-span-1",
-    icon: <Clock className="w-5 h-5 text-blue-400" />,
-    title: "Status da Instalação",
-    label: "TIMELINE",
-    description: "Transparência absoluta do projeto à homologação.",
-    visual: (
-      <div className="mt-6 flex flex-col gap-3 relative before:absolute before:inset-y-2 before:left-2 before:w-0.5 before:bg-white/10">
-        {[
-          { text: "Vistoria Técnica", active: true, done: true },
-          { text: "Projeto Executivo", active: true, done: true },
-          { text: "Homologação", active: true, done: false },
-          { text: "Instalação", active: false, done: false }
-        ].map((step, i) => (
-          <div key={i} className="flex items-center gap-3 pl-0.5 z-10">
-            <div className={`w-3.5 h-3.5 rounded-full border-2 ${step.done ? 'bg-quark-lima border-quark-lima' : step.active ? 'bg-quark-darker border-blue-400' : 'bg-quark-darker border-white/20'}`} />
-            <span className={`text-sm ${step.active ? 'text-white font-medium' : 'text-ink-500'}`}>{step.text}</span>
-          </div>
-        ))}
-      </div>
-    )
-  },
-  {
-    colSpan: "md:col-span-2 lg:col-span-1",
-    rowSpan: "md:row-span-1",
-    icon: <Wrench className="w-5 h-5 text-quark-lima" />,
-    title: "Suporte Direto",
-    label: "ASSISTÊNCIA",
-    description: "Abra chamados técnicos que caem direto com a nossa equipe de engenharia. Resolução rápida e sem intermediários.",
-    visual: null
-  },
-  {
-    colSpan: "md:col-span-1 lg:col-span-2",
-    rowSpan: "md:row-span-1",
-    icon: <ShieldCheck className="w-5 h-5 text-white" />,
-    title: "Saúde do Sistema",
-    label: "PREVENÇÃO",
-    description: "Alertas automáticos sobre a performance do inversor e lembretes para limpezas periódicas, garantindo a eficiência máxima.",
+    title: "Geração do sistema",
+    label: "Acompanhamento",
+    description: "Acompanhe a geração do seu sistema solar.",
     visual: null
   }
 ];
@@ -106,15 +18,11 @@ const bentoItems = [
 const faqs = [
   {
     question: "Ainda não sou cliente, posso acessar?",
-    answer: "Não. O portal é um ambiente de controle estrito e exclusivo para clientes com projetos em andamento ou finalizados na Quark Energia."
+    answer: "Não. O portal é para clientes com projeto em andamento ou concluído na Quark Energia."
   },
   {
     question: "Meu documento não foi reconhecido, o que fazer?",
-    answer: "O acesso está vinculado ao CPF ou CNPJ do titular do contrato. Caso haja divergência, nosso suporte técnico fará a liberação imediata."
-  },
-  {
-    question: "Posso acessar o portal pelo celular?",
-    answer: "Sim, a plataforma é totalmente responsiva e foi desenhada para oferecer o mesmo nível de controle tanto no desktop quanto no smartphone."
+    answer: "O acesso está vinculado ao CPF ou CNPJ do titular do contrato. Caso haja divergência, fale com a gente pelo WhatsApp."
   }
 ];
 
@@ -180,13 +88,13 @@ export default function Portal() {
           <h1
             className="text-5xl md:text-7xl lg:text-8xl font-heading font-semibold text-white tracking-[-0.045em] leading-[1.05] mb-8"
           >
-            O centro de comando<br/> <span className="text-quark-gray">da sua energia.</span>
+            Acompanhe a sua<br/> <span className="text-quark-gray">energia solar.</span>
           </h1>
 
           <p
             className="text-lg md:text-xl text-ink-400 max-w-2xl mx-auto mb-12 leading-relaxed"
           >
-            Controle total e transparência absoluta. Acompanhe a geração em tempo real, gerencie faturas e tenha suporte direto da engenharia Quark.
+            Área exclusiva para clientes Quark. Acompanhe a geração do seu sistema e fale com a nossa equipe pelo WhatsApp.
           </p>
 
           <div
@@ -257,15 +165,15 @@ export default function Portal() {
       {/* Como Acessar - Ledger Style */}
       <section id="como-acessar" className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <div className="mb-16">
-          <h2 className="text-3xl md:text-4xl font-heading font-semibold text-white tracking-[-0.04em] mb-4">Acesso Seguro</h2>
-          <p className="text-ink-400">Três passos para o controle total da sua energia.</p>
+          <h2 className="text-3xl md:text-4xl font-heading font-semibold text-white tracking-[-0.04em] mb-4">Como acessar</h2>
+          <p className="text-ink-400">Três passos para entrar no seu portal.</p>
         </div>
 
         <div className="border-t border-white/10">
           {[
-            { num: "01", title: "Identificação", desc: "Acesse o portal e utilize o seu CPF ou CNPJ cadastrado conosco." },
-            { num: "02", title: "Autenticação", desc: "Confirme seus dados e crie uma senha segura para o seu ambiente." },
-            { num: "03", title: "Controle", desc: "Pronto. Todo o histórico da sua usina e ferramentas na palma da mão." }
+            { num: "01", title: "Identificação", desc: "Acesse o portal e utilize o seu CPF ou CNPJ cadastrado." },
+            { num: "02", title: "Autenticação", desc: "Confirme seus dados e crie uma senha para o seu acesso." },
+            { num: "03", title: "Acesso", desc: "Pronto. Você acessa o portal pelo celular ou pelo computador." }
           ].map((step, idx) => (
             <div key={idx} className="group border-b border-white/10 py-8 flex flex-col md:flex-row md:items-start gap-4 md:gap-12 hover:bg-white/[0.02] transition-colors px-4 -mx-4 rounded-xl">
               <div className="font-mono text-sm tracking-widest text-ink-500 pt-1 shrink-0">
@@ -308,7 +216,7 @@ export default function Portal() {
         <div className="mt-16 p-8 rounded-3xl bg-[#0B0B0C] border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
             <h3 className="text-lg font-heading font-bold text-white mb-2">Ainda tem dúvidas?</h3>
-            <p className="text-ink-400 text-sm">Nossa equipe de suporte está pronta para ajudar com o seu acesso.</p>
+            <p className="text-ink-400 text-sm">Fale com a nossa equipe pelo WhatsApp para dúvidas sobre o acesso.</p>
           </div>
           <a 
             href={WHATSAPP_URL}

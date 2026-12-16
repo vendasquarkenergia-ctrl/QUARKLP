@@ -14,19 +14,19 @@ export default function MaintenanceHero() {
           className="motion-safe:animate-rise text-4xl sm:text-6xl md:text-7xl font-semibold text-white mb-6 md:mb-8 leading-[1.05] max-w-5xl"
           style={{ letterSpacing: '-0.045em' }}
         >
-          Seu sistema está gerando o máximo possível, ou{' '}
-          <span className="text-quark-gray">apenas o que restou?</span>
+          Seu sistema está gerando{' '}
+          <span className="text-quark-gray">como deveria?</span>
         </h1>
 
         <p className="motion-safe:animate-rise text-lg sm:text-xl md:text-2xl text-ink-400 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal">
-          Sujeira e falhas técnicas reduzem a geração sem avisar. A Quark limpa, mede e corrige para o seu sistema voltar a entregar o que deveria.
+          Sujeira e falhas técnicas podem reduzir a geração. A Quark faz limpeza, termografia e revisão elétrica e mostra o que encontrou.
         </p>
 
         <button
           onClick={() => document.getElementById('maintenance-form')?.scrollIntoView({ behavior: 'smooth' })}
           className="motion-safe:animate-rise group flex items-center justify-center gap-3 w-full sm:w-auto px-10 py-5 font-semibold text-base md:text-lg rounded-full bg-quark-lima text-black hover:brightness-105 transition cursor-pointer"
         >
-          Pedir diagnóstico do meu sistema
+          Pedir avaliação do meu sistema
           <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
         </button>
 

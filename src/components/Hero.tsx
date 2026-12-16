@@ -74,7 +74,7 @@ export default function Hero() {
         </h1>
 
         <p className="motion-safe:animate-rise text-lg sm:text-xl md:text-2xl text-ink-300 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal drop-shadow-lg">
-          Análise elétrica, equipamento Tier 1 e homologação na Equatorial. O orçamento sai do seu consumo, não de um kit de prateleira.
+          Análise elétrica, equipamento Tier 1 e homologação na Equatorial. O orçamento parte do seu consumo.
         </p>
 
         <button
