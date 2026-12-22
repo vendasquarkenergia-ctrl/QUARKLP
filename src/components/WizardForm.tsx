@@ -100,7 +100,16 @@ Observação: ${formData.observation || 'Nenhuma'}`,
     }
   }, [isAnalyzing, onSubmit]);
 
-  const steps = [
+  type WizardStep = {
+    id: string;
+    question: string;
+    type: string;
+    options?: string[];
+    onSelect?: (val: string) => void;
+    placeholder?: string;
+  };
+
+  const steps: WizardStep[] = [
     {
       id: 'service',
       question: 'Qual solução energética você busca implementar?',
