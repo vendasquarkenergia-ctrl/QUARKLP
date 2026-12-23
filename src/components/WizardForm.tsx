@@ -11,6 +11,7 @@ type WizardFormProps = {
   onSubmit: (bill: number) => void;
 };
 
+const MANUTENCAO = 'Manutenção ou limpeza';
 const UFS = 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
 
 export default function WizardForm({ onSubmit }: WizardFormProps) {
@@ -35,7 +36,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
     return () => abortController.abort();
   }, [formData.state]);
 
-  const isMaintenance = formData.service === 'Manutenção ou Limpeza';
+  const isMaintenance = formData.service === MANUTENCAO;
 
   const updateData = (key: string, value: string) => {
     setFormData(prev => ({ ...prev, [key]: value }));
@@ -93,12 +94,12 @@ Observação: ${formData.observation || 'Nenhuma'}`,
   const steps: { id: string; question: string; type: string; options?: string[]; onSelect?: (val: string) => void; placeholder?: string }[] = [
     {
       id: 'service',
-      question: 'Qual solução energética você busca implementar?',
+      question: 'Qual solução você procura?',
       type: 'choice',
-      options: ['Orçamento de Usina Solar', 'Manutenção ou Limpeza'],
+      options: ['Orçamento de sistema solar', MANUTENCAO],
       onSelect: (val: string) => {
         updateData('service', val);
-        if (val === 'Manutenção ou Limpeza') {
+        if (val === MANUTENCAO) {
           setStep(5);
         } else {
           nextStep();
@@ -107,12 +108,12 @@ Observação: ${formData.observation || 'Nenhuma'}`,
     },
     {
       id: 'location_and_bill',
-      question: 'Para iniciarmos seu estudo de viabilidade, informe sua localização e o valor médio atual da sua fatura de energia.',
+      question: 'Para começar a análise, informe sua localização e o valor médio atual da sua fatura de energia.',
       type: 'location_and_bill',
     },
     {
       id: 'roof_and_consumption',
-      question: 'Como é a estrutura do seu telhado atual? Existe previsão para aumento de consumo (ex: novos aparelhos de ar-condicionado ou veículo elétrico)?',
+      question: 'Como é a estrutura do seu telhado atual? Existe previsão para aumento de consumo (ex.: novos aparelhos de ar-condicionado ou veículo elétrico)?',
       type: 'roof_and_consumption',
     },
     {
@@ -120,10 +121,10 @@ Observação: ${formData.observation || 'Nenhuma'}`,
       question: 'Qual é o principal impacto financeiro que você busca resolver hoje?',
       type: 'choice',
       options: [
-        'Trocar o dinheiro jogado na Equatorial pela parcela da minha própria usina',
-        'Ligar o ar-condicionado sem medo do valor da conta no final do mês',
-        'Reduzir os custos fixos da minha empresa para aumentar o lucro líquido',
-        'Preparar minha residência/empresa para carregar veículo elétrico'
+        'Reduzir o valor da minha conta com a minha própria geração',
+        'Ter mais folga na conta de luz ao longo do mês',
+        'Reduzir o custo de energia da minha empresa',
+        'Planejar a casa ou a empresa para carregar veículo elétrico'
       ],
       onSelect: (val: string) => {
         updateData('implication', val);
@@ -132,13 +133,13 @@ Observação: ${formData.observation || 'Nenhuma'}`,
     },
     {
       id: 'needPayoff',
-      question: 'O que é mais decisivo para você fechar com uma empresa de engenharia?',
+      question: 'O que é mais decisivo para você na hora de escolher uma empresa de energia solar?',
       type: 'choice',
       options: [
-        'Segurança e garantia real de que a empresa não vai sumir em 2 anos',
-        'Condições facilitadas de pagamento (até 18x no cartão ou financiamento)',
-        'Equipamentos de altíssima qualidade (Tier 1) e instalação sem risco de vazamento',
-        'Pós-venda ativo com manutenção e monitoramento contínuo'
+        'Análise elétrica antes do orçamento',
+        'Formas de pagamento: PIX, financiamento solar ou cartão em até 18x',
+        'Equipamentos Tier 1 e instalação com EPI e obra limpa',
+        'Pós-venda e acompanhamento de geração'
       ],
       onSelect: (val: string) => {
         updateData('needPayoff', val);
@@ -285,18 +286,18 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none"
                     >
                       <option value="" disabled className="text-ink-900">Tipo de Telhado</option>
-                      <option value="Colonial / Cerâmica" className="text-ink-900">Colonial / Cerâmica</option>
+                      <option value="Colonial / Cerâmica" className="text-ink-900">Colonial/Cerâmica</option>
                       <option value="Metálico" className="text-ink-900">Metálico / Zinco</option>
                       <option value="Fibrocimento / Amianto" className="text-ink-900">Fibrocimento (Amianto)</option>
                       <option value="Laje" className="text-ink-900">Laje / Chão</option>
-                      <option value="Outro" className="text-ink-900">Outro / Não tenho certeza</option>
+                      <option value="Outro" className="text-ink-900">Outro/Não tenho certeza</option>
                     </select>
 
                     <textarea
                       required
                       rows={3}
                       aria-label="Previsão de aumento de consumo"
-                      placeholder="Pretende aumentar o consumo? (Ex: Comprar ar-condicionado, carro elétrico, etc)"
+                      placeholder="Pretende aumentar o consumo? (Ex.: comprar ar-condicionado, carro elétrico etc.)"
                       value={formData.consumptionIncrease || ''}
                       onChange={(e) => updateData('consumptionIncrease', e.target.value)}
                       className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all resize-none text-white placeholder:text-ink-500 font-sans"
@@ -339,7 +340,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         required
                         aria-label="WhatsApp com DDD"
                         autoComplete="tel"
-                        placeholder="WhatsApp (ex: 82 99999-9999)"
+                        placeholder="WhatsApp (ex.: 82 99999-9999)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"

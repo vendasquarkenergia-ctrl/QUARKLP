@@ -30,18 +30,18 @@ export default function PainSection({ isUnlocked = true, initialBill = 500 }: Pa
   const painCards = [
     {
       icon: <ShieldCheck className="w-7 h-7 text-quark-lima" />,
-      title: 'Garantia Anti-Fantasma',
-      desc: 'No mercado solar, o amadorismo custa caro. Temos histórico sólido, engenharia própria e Portal do Cliente 24/7 para você nunca ficar desamparado.',
+      title: 'Análise elétrica antes do orçamento',
+      desc: 'Lemos a sua conta de luz e analisamos a parte elétrica antes do orçamento. Depois da instalação, pós-venda e acompanhamento de geração.',
     },
     {
       icon: <ShieldCheck className="w-7 h-7 text-quark-lima" />,
-      title: 'Zero Risco Estrutural',
-      desc: 'Adeus vazamentos e dor de cabeça. Nossa engenharia assume responsabilidade técnica formal (ART) e aplicamos protocolos rígidos de fixação e impermeabilização.',
+      title: 'Peças Tier 1 e obra limpa',
+      desc: 'Equipamentos Tier 1 e instalação por equipe com EPI, com obra limpa.',
     },
     {
       icon: <ShieldCheck className="w-7 h-7 text-quark-lima" />,
-      title: 'Blindagem Regulatória',
-      desc: 'Com a Lei 14.300, fazer conta errada dá prejuízo. Entregamos a engenharia financeira exata e blindamos você de cobranças indevidas da concessionária.',
+      title: 'Projeto e homologação na Equatorial',
+      desc: 'Projeto e homologação na Equatorial fazem parte do escopo. A simulação mostra a conta antes e depois do solar, como estimativa.',
     },
   ];
 
@@ -54,7 +54,7 @@ export default function PainSection({ isUnlocked = true, initialBill = 500 }: Pa
             <span className="text-quark-alert">ainda vai pagar.</span>
           </h2>
           <p className="text-base md:text-xl text-ink-400 max-w-3xl mx-auto leading-relaxed font-sans">
-            A conta de luz é um aluguel sem fim. Veja quanto ela soma nos próximos anos e quanto disso ficaria no seu bolso com energia solar.
+            Veja quanto a sua conta de luz soma nos próximos anos e quanto disso ficaria com você com energia solar, em uma estimativa.
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export default function PainSection({ isUnlocked = true, initialBill = 500 }: Pa
                       {formatCurrency(result.grid)}
                     </div>
                     <p className="relative z-10 text-xs text-ink-400 font-sans leading-relaxed">
-                      Sua conta de hoje com reajuste de 4% ao ano.
+                      Sua conta de hoje com reajuste de 4% ao ano (premissa do cálculo).
                     </p>
                   </div>
 
@@ -111,7 +111,7 @@ export default function PainSection({ isUnlocked = true, initialBill = 500 }: Pa
                         Equivalente a <strong className="text-quark-lima">{formatCurrency(result.solarMonthlyAvg)}/mês</strong>.
                       </p>
                       <p className="text-xs text-ink-400 font-sans leading-tight mt-1">
-                        Com taxa mínima, iluminação pública e Fio B. Não inclui o investimento no sistema.
+                        O custo de disponibilidade (taxa mínima), a iluminação pública (CIP) e o Fio B continuam na conta. Não inclui o investimento no sistema.
                       </p>
                     </div>
                   </div>
@@ -119,13 +119,13 @@ export default function PainSection({ isUnlocked = true, initialBill = 500 }: Pa
                   {/* Card Economia */}
                   <div className="bg-[#000000]/50 backdrop-blur-sm rounded-2xl p-5 border border-quark-lima/20 relative flex flex-col gap-2 overflow-hidden">
                     <div className="relative z-10 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-quark-lima uppercase tracking-widest">Economia Total</span>
+                      <span className="text-xs font-semibold text-quark-lima uppercase tracking-widest">Economia estimada em {plural(years)}</span>
                     </div>
                     <div className="relative z-10 text-2xl md:text-4xl font-extrabold text-quark-lima tracking-tighter">
                       {formatCurrency(result.savings)}
                     </div>
                     <p className="relative z-10 text-xs text-ink-400 font-sans leading-relaxed">
-                      Diferença na conta de luz em {plural(years)}
+                      Estimativa de diferença na conta de luz em {plural(years)}
                     </p>
                   </div>
                 </div>

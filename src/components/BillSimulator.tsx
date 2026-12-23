@@ -131,9 +131,9 @@ export default function BillSimulator() {
     <section id="fatura" className="py-16 md:py-28 px-4 md:px-6 border-t border-white/[0.02] scroll-mt-20">
       <div className="max-w-3xl mx-auto">
         <p className="text-quark-lima font-mono text-xs md:text-sm uppercase tracking-[0.2em] mb-3">Simulação pela sua conta de luz</p>
-        <h2 className="font-heading text-3xl md:text-5xl font-semibold tracking-[-0.04em] leading-tight mb-4">Descubra o sistema ideal <span className="text-quark-gray">e quanto você economiza.</span></h2>
+        <h2 className="font-heading text-3xl md:text-5xl font-semibold tracking-[-0.04em] leading-tight mb-4">Veja o sistema indicado <span className="text-quark-gray">e a economia estimada.</span></h2>
         <p className="text-ink-400 text-base md:text-lg mb-8 md:mb-12">
-          Envie a foto ou o PDF da sua fatura (ou digite o consumo) e veja na hora o sistema indicado e a economia estimada: até 80% de redução na conta.
+          Envie a foto ou o PDF da sua fatura (ou digite o consumo) e veja o sistema indicado e uma estimativa de economia. A conta continua com o custo de disponibilidade (taxa mínima), a contribuição de iluminação pública (CIP) e o Fio B sobre a energia compensada.
         </p>
 
         <div className={card}>
@@ -158,7 +158,7 @@ export default function BillSimulator() {
                     {busy ? <Loader2 className="w-8 h-8 text-quark-lima animate-spin shrink-0" /> : <FileUp className="w-8 h-8 text-quark-lima shrink-0" />}
                     <span>
                       <span className="block text-lg md:text-xl font-medium">{busy ? 'Lendo sua fatura…' : 'Enviar foto ou PDF da fatura'}</span>
-                      <span className="block text-sm text-ink-400">Lemos consumo, valor, distribuidora e classe automaticamente</span>
+                      <span className="block text-sm text-ink-400">Lemos consumo, valor, distribuidora e classe da fatura</span>
                     </span>
                   </button>
                   <button type="button" disabled={!consent || busy} onClick={() => go('manual')} className="flex items-center gap-4 w-full p-5 md:p-6 rounded-2xl border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] transition text-left disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
@@ -204,7 +204,7 @@ export default function BillSimulator() {
                     <p className="text-sm uppercase tracking-widest text-quark-lima font-mono">Economia estimada</p>
                     <p className="font-heading text-5xl md:text-6xl font-semibold mt-2">{brl(est.monthly_savings)}</p>
                     <p className="text-ink-400 mt-1">por mês · conta de {brl(est.bill_before)} para cerca de {brl(est.bill_after)}</p>
-                    <p className="text-xs text-ink-500 mt-3">Taxa mínima, iluminação pública e Fio B continuam na conta.</p>
+                    <p className="text-xs text-ink-500 mt-3">O custo de disponibilidade (taxa mínima), a iluminação pública (CIP) e o Fio B continuam na sua conta.</p>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3">
                     <Info icon={<Zap />} title={`${int(bill.consumption_kwh)} kWh/mês`} sub={`Consumo${bill.reference_month ? ` · ref. ${bill.reference_month}` : ''}`} />
@@ -225,7 +225,7 @@ export default function BillSimulator() {
                         {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : null} Quero minha proposta
                       </button>
                       <p className="flex items-center justify-center gap-1.5 text-sm text-ink-500">
-                        <Lock className="w-4 h-4" /> Seus dados ficam protegidos e não são compartilhados.
+                        <Lock className="w-4 h-4" /> Seus dados são usados para esta simulação e para preparar a sua proposta.
                       </p>
                     </form>
                   ) : (
