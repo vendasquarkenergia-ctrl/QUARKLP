@@ -3,6 +3,8 @@ import Layout from '../components/Layout';
 import Hero from '../components/Hero';
 import BillSimulator from '../components/BillSimulator';
 import PainSection from '../components/PainSection';
+import ProvaSocial from '../components/ProvaSocial';
+import Prazos from '../components/Prazos';
 import WizardForm from '../components/WizardForm';
 import ThankYou from '../components/ThankYou';
 import MaintenanceThankYou from '../components/MaintenanceThankYou';
@@ -21,6 +23,8 @@ export default function Solar() {
         <>
           <Hero />
           <BillSimulator />
+          <ProvaSocial />
+          <Prazos />
           <PainSection isUnlocked={false} />
           <WizardForm onSubmit={setSentBill} />
         </>

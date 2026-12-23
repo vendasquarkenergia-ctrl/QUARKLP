@@ -164,10 +164,9 @@ Observação: ${formData.observation || 'Nenhuma'}`,
 
         <motion.div
           layout
-          className="bg-white/[0.02] border border-white/[0.05] rounded-3xl md:rounded-[2.5rem] p-6 md:p-14 backdrop-blur-xl shadow-2xl relative overflow-hidden min-h-[400px] flex flex-col justify-center"
+          className="bg-[#0c0c0c] border border-white/[0.08] rounded-2xl md:rounded-2xl p-6 md:p-14 relative overflow-hidden min-h-[400px] flex flex-col justify-center"
         >
           {/* Subtle inner glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
           <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -178,7 +177,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               >
-                <h3 className="text-2xl md:text-4xl font-semibold tracking-tight mb-8 md:mb-10 leading-snug">
+                <h3 className="text-2xl md:text-4xl font-medium tracking-tight mb-8 md:mb-10 leading-snug">
                   {currentStep.question}
                 </h3>
 
@@ -188,7 +187,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       <button
                         key={opt}
                         onClick={() => currentStep.onSelect?.(opt)}
-                        className="flex items-center justify-between w-full p-4 md:p-6 rounded-2xl border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] hover:border-quark-lima/30 transition-all group text-left cursor-pointer"
+                        className="flex items-center justify-between w-full p-4 md:p-6 rounded-xl border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] hover:border-quark-lima/30 transition-colors group text-left cursor-pointer"
                       >
                         <span className="text-lg md:text-xl font-medium">{opt}</span>
                         <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-ink-500 group-hover:text-quark-lima transition-colors" />
@@ -208,7 +207,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           updateData('state', e.target.value);
                           updateData('city', ''); // reset city when state changes
                         }}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-colors text-white font-sans appearance-none"
                       >
                         {UFS.map(uf => (
                           <option key={uf} value={uf} className="text-ink-900">{uf}</option>
@@ -223,7 +222,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           placeholder="Sua cidade"
                           value={formData.city || ''}
                           onChange={(e) => updateData('city', e.target.value)}
-                          className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none disabled:opacity-50 placeholder:text-ink-500"
+                          className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-colors text-white font-sans appearance-none disabled:opacity-50 placeholder:text-ink-500"
                         />
                       ) : (
                         <select
@@ -232,7 +231,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                           disabled={cities.length === 0}
                           value={formData.city || ''}
                           onChange={(e) => updateData('city', e.target.value)}
-                          className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none disabled:opacity-50"
+                          className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-colors text-white font-sans appearance-none disabled:opacity-50"
                         >
                           <option value="" disabled className="text-ink-900">{cities.length ? 'Selecione a cidade' : 'Carregando cidades…'}</option>
                           {cities.map(city => (
@@ -253,7 +252,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         placeholder="Valor médio da fatura mensal"
                         value={formData.bill || ''}
                         onChange={(e) => updateData('bill', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl py-5 px-6 pl-14 md:py-6 md:px-6 md:pl-16 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-xl py-5 px-6 pl-14 md:py-6 md:px-6 md:pl-16 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
                       />
                     </div>
 
@@ -262,13 +261,13 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         type="button"
                         aria-label="Voltar"
                         onClick={prevStep}
-                        className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-2 px-5 py-4 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-colors cursor-pointer"
                       >
                         <ArrowLeft className="w-4 h-4" />
                       </button>
                       <button
                         type="submit"
-                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-xl bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima transition-colors cursor-pointer"
                       >
                         Continuar <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                       </button>
@@ -283,7 +282,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       aria-label="Tipo de telhado"
                       value={formData.roofType || ''}
                       onChange={(e) => updateData('roofType', e.target.value)}
-                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white font-sans appearance-none"
+                      className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-colors text-white font-sans appearance-none"
                     >
                       <option value="" disabled className="text-ink-900">Tipo de Telhado</option>
                       <option value="Colonial / Cerâmica" className="text-ink-900">Colonial/Cerâmica</option>
@@ -300,7 +299,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                       placeholder="Pretende aumentar o consumo? (Ex.: comprar ar-condicionado, carro elétrico etc.)"
                       value={formData.consumptionIncrease || ''}
                       onChange={(e) => updateData('consumptionIncrease', e.target.value)}
-                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all resize-none text-white placeholder:text-ink-500 font-sans"
+                      className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-colors resize-none text-white placeholder:text-ink-500 font-sans"
                     />
 
                     <div className="flex items-center gap-3">
@@ -308,13 +307,13 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         type="button"
                         aria-label="Voltar"
                         onClick={prevStep}
-                        className="flex items-center justify-center gap-2 px-5 py-4 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-2 px-5 py-4 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-colors cursor-pointer"
                       >
                         <ArrowLeft className="w-4 h-4" />
                       </button>
                       <button
                         type="submit"
-                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima transition-colors cursor-pointer"
+                        className="flex items-center justify-center gap-2 flex-1 md:flex-none md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-xl bg-white text-black font-semibold text-base md:text-lg hover:bg-quark-lima transition-colors cursor-pointer"
                       >
                         Continuar <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                       </button>
@@ -333,7 +332,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         placeholder="Seu nome completo"
                         value={formData.name || ''}
                         onChange={(e) => updateData('name', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
                       />
                       <input
                         type="tel"
@@ -343,7 +342,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         placeholder="WhatsApp (ex.: 82 99999-9999)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
                       />
                       <input
                         type="text"
@@ -351,7 +350,7 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         placeholder="Alguma observação sobre seu telhado ou negócio? (Opcional)"
                         value={formData.observation || ''}
                         onChange={(e) => updateData('observation', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
                       />
                     </div>
                     <div className="flex items-center gap-3">
@@ -359,14 +358,14 @@ Observação: ${formData.observation || 'Nenhuma'}`,
                         type="button"
                         onClick={prevStep}
                         aria-label="Voltar"
-                        className="flex items-center justify-center gap-2 px-5 py-4 md:py-6 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-all cursor-pointer"
+                        className="flex items-center justify-center gap-2 px-5 py-4 md:py-6 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-ink-400 hover:text-white transition-colors cursor-pointer"
                       >
                         <ArrowLeft className="w-5 h-5" />
                       </button>
                       <button
                         type="submit"
                         disabled={isSending}
-                        className="flex-1 flex items-center justify-center gap-2 md:gap-3 w-full px-6 md:px-8 py-4 md:py-6 rounded-full bg-quark-lima text-black font-semibold text-lg md:text-xl transition-all cursor-pointer"
+                        className="flex-1 flex items-center justify-center gap-2 md:gap-3 w-full px-6 md:px-8 py-4 md:py-6 rounded-xl bg-quark-lima text-black font-semibold text-lg md:text-xl transition-colors cursor-pointer"
                       >
                         {isSending ? <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin" /> : <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />}
                         {isSending ? 'Enviando…' : 'Receber proposta'}

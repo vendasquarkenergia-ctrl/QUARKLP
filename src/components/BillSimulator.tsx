@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Building2, CheckCircle2, FileUp, Gauge, Keyboard, Loader2, Lock, Receipt, Sun, Zap } from 'lucide-react';
 import { formatPhone } from '../lib/utils';
-import { WHATSAPP_URL } from '../lib/constants';
+import { whatsappUrl } from '../lib/constants';
 
 const MAX_PDF = 3 * 1024 * 1024;
 const MAX_IMAGE_SIDE = 2000;
@@ -120,18 +120,18 @@ export default function BillSimulator() {
     }
   };
 
-  const card = 'bg-white/[0.02] border border-white/[0.05] rounded-3xl md:rounded-[2.5rem] p-6 md:p-12 backdrop-blur-xl shadow-2xl';
-  const field = 'w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-5 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all text-white placeholder:text-ink-500';
-  const primary = 'w-full flex items-center justify-center gap-2 rounded-full bg-quark-lima text-black font-semibold text-lg py-4 md:py-5 hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
+  const card = 'bg-[#0c0c0c] border border-white/[0.08] rounded-2xl md:rounded-2xl p-6 md:p-12';
+  const field = 'w-full bg-white/[0.02] border border-white/10 rounded-xl p-4 md:p-5 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-colors text-white placeholder:text-ink-500';
+  const primary = 'w-full flex items-center justify-center gap-2 rounded-xl bg-quark-lima text-black font-semibold text-lg py-4 md:py-5 hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
 
   const est = result?.estimate;
   const bill = result?.bill;
 
   return (
-    <section id="fatura" className="py-16 md:py-28 px-4 md:px-6 border-t border-white/[0.02] scroll-mt-20">
+    <section id="fatura" className="py-16 md:py-28 px-4 md:px-6 border-t border-white/[0.06] scroll-mt-20">
       <div className="max-w-3xl mx-auto">
-        <p className="text-quark-lima font-mono text-xs md:text-sm uppercase tracking-[0.2em] mb-3">Simulação pela sua conta de luz</p>
-        <h2 className="font-heading text-3xl md:text-5xl font-semibold tracking-[-0.04em] leading-tight mb-4">Veja o sistema indicado <span className="text-quark-gray">e a economia estimada.</span></h2>
+        <p className="text-sm md:text-base text-ink-400 mb-3">Simulação pela sua conta de luz</p>
+        <h2 className="font-heading text-3xl md:text-5xl font-medium tracking-[-0.04em] leading-tight mb-4">Veja o sistema indicado <span className="text-quark-gray">e a economia estimada.</span></h2>
         <p className="text-ink-400 text-base md:text-lg mb-8 md:mb-12">
           Envie a foto ou o PDF da sua fatura (ou digite o consumo) e veja o sistema indicado e uma estimativa de economia. A conta continua com o custo de disponibilidade (taxa mínima), a contribuição de iluminação pública (CIP) e o Fio B sobre a energia compensada.
         </p>
@@ -154,14 +154,14 @@ export default function BillSimulator() {
               {step === 'inicio' && (
                 <div className="grid gap-3 md:gap-4">
                   <input ref={input} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
-                  <button type="button" disabled={!consent || busy} onClick={() => input.current?.click()} className="flex items-center gap-4 w-full p-5 md:p-6 rounded-2xl border border-quark-lima/30 bg-quark-lima/[0.06] hover:bg-quark-lima/[0.1] transition text-left disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                  <button type="button" disabled={!consent || busy} onClick={() => input.current?.click()} className="flex items-center gap-4 w-full p-5 md:p-6 rounded-xl border border-quark-lima/30 bg-quark-lima/[0.06] hover:bg-quark-lima/[0.1] transition text-left disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     {busy ? <Loader2 className="w-8 h-8 text-quark-lima animate-spin shrink-0" /> : <FileUp className="w-8 h-8 text-quark-lima shrink-0" />}
                     <span>
                       <span className="block text-lg md:text-xl font-medium">{busy ? 'Lendo sua fatura…' : 'Enviar foto ou PDF da fatura'}</span>
                       <span className="block text-sm text-ink-400">Lemos consumo, valor, distribuidora e classe da fatura</span>
                     </span>
                   </button>
-                  <button type="button" disabled={!consent || busy} onClick={() => go('manual')} className="flex items-center gap-4 w-full p-5 md:p-6 rounded-2xl border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] transition text-left disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                  <button type="button" disabled={!consent || busy} onClick={() => go('manual')} className="flex items-center gap-4 w-full p-5 md:p-6 rounded-xl border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] transition text-left disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                     <Keyboard className="w-8 h-8 text-ink-300 shrink-0" />
                     <span>
                       <span className="block text-lg md:text-xl font-medium">Prefiro digitar meu consumo</span>
@@ -182,7 +182,7 @@ export default function BillSimulator() {
                     <input inputMode="decimal" placeholder="Ex.: 720,00" value={manual.amount} onChange={(e) => setManual({ ...manual, amount: e.target.value.replace(/[^\d.,]/g, '') })} className={field} />
                   </label>
                   <div className="flex gap-3">
-                    <button type="button" onClick={() => go('inicio')} className="px-5 rounded-2xl border border-white/10 text-ink-300 hover:bg-white/[0.04] cursor-pointer" aria-label="Voltar">
+                    <button type="button" onClick={() => go('inicio')} className="px-5 rounded-xl border border-white/10 text-ink-300 hover:bg-white/[0.04] cursor-pointer" aria-label="Voltar">
                       <ArrowLeft className="w-5 h-5" />
                     </button>
                     <button type="submit" disabled={!consent || busy} className={primary}>
@@ -197,13 +197,13 @@ export default function BillSimulator() {
                   {step === 'pronto' && (
                     <div className="flex items-center gap-3 text-quark-lima">
                       <CheckCircle2 className="w-7 h-7 shrink-0" />
-                      <p className="text-lg md:text-xl font-medium">Recebemos! Um especialista vai te chamar no WhatsApp com a proposta.</p>
+                      <p className="text-lg md:text-xl font-medium">Recebemos seus dados. Um especialista vai te chamar no WhatsApp com a proposta.</p>
                     </div>
                   )}
-                  <div className="rounded-2xl bg-quark-lima/10 border border-quark-lima/20 p-6 text-center">
-                    <p className="text-sm uppercase tracking-widest text-quark-lima font-mono">Economia estimada</p>
-                    <p className="font-heading text-5xl md:text-6xl font-semibold mt-2">{brl(est.monthly_savings)}</p>
-                    <p className="text-ink-400 mt-1">por mês · conta de {brl(est.bill_before)} para cerca de {brl(est.bill_after)}</p>
+                  <div className="rounded-xl bg-quark-lima/10 border border-quark-lima/20 p-6 text-center">
+                    <p className="text-sm text-ink-300">Economia estimada por mês</p>
+                    <p className="font-mono tabular-nums text-5xl md:text-6xl font-medium tracking-[-0.03em] text-quark-lima mt-2">{brl(est.monthly_savings)}</p>
+                    <p className="text-ink-400 mt-2">conta de {brl(est.bill_before)} para cerca de {brl(est.bill_after)}</p>
                     <p className="text-xs text-ink-500 mt-3">O custo de disponibilidade (taxa mínima), a iluminação pública (CIP) e o Fio B continuam na sua conta.</p>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -229,7 +229,12 @@ export default function BillSimulator() {
                       </p>
                     </form>
                   ) : (
-                    <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className={primary}>
+                    <a
+                      href={whatsappUrl(`Olá! Sou ${form.name}, de ${form.city}. Fiz a simulação no site: consumo de ${int(bill.consumption_kwh)} kWh/mês e sistema indicado de ${int(est.kwp)} kWp. Quero a proposta.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={primary}
+                    >
                       Falar com um especialista agora
                     </a>
                   )}
@@ -251,10 +256,10 @@ export default function BillSimulator() {
 
 function Info({ icon, title, sub }: { icon: React.ReactElement<{ className?: string }>; title: string; sub: string }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-white/5 bg-white/[0.03] p-4">
-      <span className="grid place-items-center w-11 h-11 rounded-xl bg-quark-lima/10 text-quark-lima shrink-0">{React.cloneElement(icon, { className: 'w-5 h-5' })}</span>
+    <div className="flex items-center gap-4 rounded-xl border border-white/5 bg-white/[0.03] p-4">
+      <span className="text-ink-400 shrink-0">{React.cloneElement(icon, { className: 'w-[18px] h-[18px]', strokeWidth: 1.5 })}</span>
       <span className="min-w-0">
-        <span className="block font-medium truncate">{title}</span>
+        <span className="block font-mono tabular-nums truncate">{title}</span>
         <span className="block text-sm text-ink-400">{sub}</span>
       </span>
     </div>

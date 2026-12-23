@@ -12,10 +12,10 @@ export default function StepProgress({ currentStep, totalSteps, stepLabel = 'Pas
     return (
         <div className="mb-8 md:mb-12">
             <div className="flex items-center justify-between mb-3 md:mb-4">
-                <span className="text-quark-lima font-mono text-xs md:text-sm uppercase tracking-wider font-semibold">
+                <span className="text-sm text-ink-300">
                     {stepLabel} {currentStep + 1} de {totalSteps}
                 </span>
-                <span className="text-ink-500 font-mono text-xs md:text-sm">{percent}% Concluído</span>
+                <span className="text-ink-500 font-mono text-sm tabular-nums">{percent}%</span>
             </div>
             <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
                 <motion.div

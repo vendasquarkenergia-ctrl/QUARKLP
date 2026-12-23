@@ -16,7 +16,7 @@ export default function MaintenanceBenefits() {
   };
 
   return (
-    <section className="py-24 md:py-32 px-4 md:px-6 bg-transparent relative border-t border-white/[0.02]">
+    <section className="py-24 md:py-32 px-4 md:px-6 bg-transparent relative border-t border-white/[0.06]">
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
         <motion.div
@@ -26,7 +26,7 @@ export default function MaintenanceBenefits() {
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="text-center mb-12 md:mb-16"
         >
-          <h2 className="text-3xl md:text-5xl font-semibold tracking-[-0.04em] mb-4">
+          <h2 className="text-3xl md:text-5xl font-medium tracking-[-0.04em] mb-4">
             O que fazemos pelo{' '}
             <span className="text-quark-gray">
               seu sistema
@@ -50,7 +50,7 @@ export default function MaintenanceBenefits() {
             variants={item}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="md:col-span-8 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 backdrop-blur-xl transition-colors cursor-default"
+            className="md:col-span-8 bg-[#0c0c0c] border border-white/[0.08] p-6 md:p-10 rounded-2xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 transition-colors cursor-default"
           >
             <ShieldCheck className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
@@ -66,7 +66,7 @@ export default function MaintenanceBenefits() {
             variants={item}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="md:col-span-4 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 backdrop-blur-xl transition-colors cursor-default"
+            className="md:col-span-4 bg-[#0c0c0c] border border-white/[0.08] p-6 md:p-10 rounded-2xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 transition-colors cursor-default"
           >
             <Zap className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
@@ -82,7 +82,7 @@ export default function MaintenanceBenefits() {
             variants={item}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="md:col-span-4 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 backdrop-blur-xl transition-colors cursor-default"
+            className="md:col-span-4 bg-[#0c0c0c] border border-white/[0.08] p-6 md:p-10 rounded-2xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 transition-colors cursor-default"
           >
             <TrendingUp className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
@@ -98,7 +98,7 @@ export default function MaintenanceBenefits() {
             variants={item}
             whileHover={{ y: -4 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className="md:col-span-8 bg-white/[0.02] border border-white/[0.05] p-6 md:p-10 rounded-3xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 backdrop-blur-xl transition-colors cursor-default"
+            className="md:col-span-8 bg-[#0c0c0c] border border-white/[0.08] p-6 md:p-10 rounded-2xl flex flex-col justify-between hover:bg-white/[0.04] hover:border-quark-lima/20 transition-colors cursor-default"
           >
             <Activity className="w-8 h-8 md:w-10 md:h-10 text-quark-lima mb-4 md:mb-6" />
             <div>
