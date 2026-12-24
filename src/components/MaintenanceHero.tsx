@@ -5,7 +5,7 @@ export default function MaintenanceHero() {
     <section className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden">
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20 md:pt-40 md:pb-32 flex flex-col items-center text-center">
-        <p className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-xl border border-white/10 bg-white/5 mb-8 md:mb-10 text-[11px] md:text-[13px] font-medium text-ink-300">
+        <p className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-xl border border-white/10 bg-white/5 mb-8 md:mb-10 text-xs md:text-sm font-medium text-ink-300">
           <Settings className="w-3.5 h-3.5 text-quark-lima" />
           Manutenção de energia solar
         </p>
@@ -19,7 +19,7 @@ export default function MaintenanceHero() {
         </h1>
 
         <p className="motion-safe:animate-rise text-lg sm:text-xl md:text-2xl text-ink-400 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed font-normal">
-          Sujeira e falhas técnicas podem reduzir a geração. A Quark faz limpeza, termografia e revisão elétrica e mostra o que encontrou.
+          Sujeira e falhas técnicas podem reduzir a geração. A Quark faz limpeza, termografia e revisão elétrica.
         </p>
 
         <button

@@ -69,12 +69,11 @@ export default function Portal() {
   const portalUrl = import.meta.env.VITE_PORTAL_URL || "https://quark-saas-v4.vercel.app/portal/login";
 
   return (
-    <div className="w-full flex flex-col items-center pt-24 pb-20">
+    <div className="w-full flex flex-col items-center pt-24 pb-20 overflow-x-clip">
       
       {/* Hero Section */}
       <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 lg:pt-32 pb-24 relative z-10">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-quark-lima/5 blur-[120px] rounded-full pointer-events-none" />
-        
+                
         <div className="flex flex-col items-center text-center relative z-10 max-w-4xl mx-auto">
           <div
             className="flex items-center gap-2 mb-8"
@@ -139,7 +138,7 @@ export default function Portal() {
               </div>
               
               <div className="mb-4">
-                <span className="font-mono text-[10px] font-semibold text-ink-500">
+                <span className="font-mono text-xs text-ink-500">
                   {item.label}
                 </span>
               </div>
@@ -194,7 +193,7 @@ export default function Portal() {
         <div className="mt-16 flex justify-start">
           <a 
             href={portalUrl}
-            className="inline-flex items-center gap-2 text-quark-lima font-medium hover:text-quark-lima transition-colors group"
+            className="inline-flex items-center gap-2 min-h-11 text-quark-lima font-medium hover:text-quark-lima transition-colors group"
           >
             Fazer login agora <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </a>

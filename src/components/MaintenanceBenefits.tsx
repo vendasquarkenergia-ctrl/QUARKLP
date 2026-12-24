@@ -33,7 +33,7 @@ export default function MaintenanceBenefits() {
             </span>
           </h2>
           <p className="text-base md:text-lg text-ink-400 max-w-2xl mx-auto leading-relaxed font-sans">
-            Limpeza, termografia e revisão elétrica, com relatório do que encontramos.
+            Limpeza, termografia e revisão elétrica.
           </p>
         </motion.div>
 
@@ -104,7 +104,7 @@ export default function MaintenanceBenefits() {
             <div>
               <h3 className="text-xl md:text-2xl font-semibold text-white mb-2 md:mb-3">Diagnóstico</h3>
               <p className="text-sm md:text-base text-ink-400 font-sans leading-relaxed">
-                Análise termográfica e elétrica. Mostramos o que encontrarmos e o que recomendamos.
+                Análise termográfica e elétrica.
               </p>
             </div>
           </motion.div>

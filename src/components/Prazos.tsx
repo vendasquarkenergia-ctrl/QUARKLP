@@ -3,8 +3,8 @@ import { FileText, Package, Wrench, BadgeCheck } from 'lucide-react';
 // Prazos padrão dos contratos (fonte: FICHA_OFERTA). Mudou o contrato, muda aqui.
 const ETAPAS = [
   { icon: FileText, title: 'Projeto', prazo: 'até 5 dias úteis', desc: 'depois da assinatura do contrato.' },
-  { icon: Package, title: 'Kit entregue', prazo: 'até 20 dias úteis', desc: 'após o pedido, feito em até 5 dias úteis da assinatura.' },
-  { icon: Wrench, title: 'Instalação e testes', prazo: 'até 15 dias', desc: 'depois que o kit chega, salvo chuva.' },
+  { icon: Package, title: 'Kit entregue', prazo: 'até 20 dias úteis', desc: 'após a confirmação do pedido, feito em até 5 dias úteis da assinatura.' },
+  { icon: Wrench, title: 'Instalação e testes', prazo: 'até 15 dias', desc: 'depois que o kit chega, salvo condições do clima.' },
   { icon: BadgeCheck, title: 'Documentação final', prazo: 'até 5 dias úteis', desc: 'depois da vistoria e da liberação da Equatorial.' },
 ];
 
