@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { whatsappUrl } from '../lib/constants';
 import type { Page } from './Header';
@@ -10,13 +11,26 @@ const MESSAGE: Record<Page, string> = {
 
 /** Atalho fixo para quem prefere falar direto em vez de preencher formulário. */
 export default function WhatsAppButton({ page }: { page: Page }) {
+  // no celular, some enquanto o simulador ou um formulário passa pela faixa de baixo, onde o botão fica
+  const [covered, setCovered] = useState(false);
+
+  useEffect(() => {
+    const inside = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? inside.add(e.target) : inside.delete(e.target)));
+      setCovered(inside.size > 0);
+    }, { rootMargin: `-${window.innerHeight - 96}px 0px 0px 0px` });
+    document.querySelectorAll('#fatura, #wizard-form, #maintenance-form').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [page]);
+
   return (
     <a
       href={whatsappUrl(MESSAGE[page])}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar com a Quark no WhatsApp"
-      className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 grid place-items-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)] hover:brightness-110 transition"
+      className={`fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 grid place-items-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)] hover:brightness-110 transition ${covered ? 'max-md:invisible' : ''}`}
     >
       <MessageCircle className="w-7 h-7" />
     </a>

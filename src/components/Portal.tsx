@@ -36,7 +36,7 @@ function FaqItem({ question, answer }: { question: string, answer: string, key?:
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-controls={faqId}
-        className="w-full py-6 flex items-center justify-between text-left focus:outline-none group"
+        className="w-full py-6 flex items-center justify-between text-left rounded-lg focus-visible:outline-2 focus-visible:outline-quark-lima focus-visible:outline-offset-4 group"
       >
         <span className="text-lg md:text-xl font-medium text-white group-hover:text-quark-lima transition-colors font-heading tracking-tight">
           {question}
@@ -78,7 +78,7 @@ export default function Portal() {
           <div
             className="flex items-center gap-2 mb-8"
           >
-            <div className="w-2 h-2 rounded-full bg-quark-lima animate-pulse" />
+            <div className="w-2 h-2 rounded-full bg-quark-lima" />
             <span className="font-mono text-xs font-semibold text-quark-lima">
               Portal do Cliente
             </span>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import StepProgress from './StepProgress';
@@ -38,13 +38,17 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
 
   const isMaintenance = formData.service === MANUTENCAO;
 
+  // foco no passo novo, só depois que a pessoa navegou (nunca ao abrir a página)
+  const moved = useRef(false);
+  const headingRef = useCallback((el: HTMLHeadingElement | null) => { if (el && moved.current) el.focus({ preventScroll: true }); }, []);
+
   const updateData = (key: string, value: string) => {
     setFormData(prev => ({ ...prev, [key]: value }));
   };
 
   // só avança a partir da etapa renderizada: ignora toque duplo e cliques na etapa que está saindo (animação)
-  const nextStep = () => setStep(s => (s === step ? s + 1 : s));
-  const prevStep = () => setStep(s => (s !== step ? s : isMaintenance ? 0 : s - 1));
+  const nextStep = () => { moved.current = true; setStep(s => (s === step ? s + 1 : s)); };
+  const prevStep = () => { moved.current = true; setStep(s => (s !== step ? s : isMaintenance ? 0 : s - 1)); };
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +77,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
       onSelect: (val: string) => {
         updateData('service', val);
         if (val === MANUTENCAO) {
+          moved.current = true;
           setStep(5);
         } else {
           nextStep();
@@ -133,7 +138,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
   return (
     <section id="wizard-form" className="py-16 md:py-32 px-4 md:px-6 relative bg-transparent">
       <div className="max-w-3xl mx-auto">
-        <StepProgress currentStep={step} totalSteps={steps.length} />
+        <StepProgress currentStep={isMaintenance && step > 0 ? 1 : step} totalSteps={isMaintenance && step > 0 ? 2 : steps.length} />
 
         <motion.div
           layout
@@ -150,7 +155,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               >
-                <h3 className="text-2xl md:text-4xl font-medium tracking-tight mb-8 md:mb-10 leading-snug">
+                <h3 ref={headingRef} tabIndex={-1} className="outline-none text-2xl md:text-4xl font-medium tracking-tight mb-8 md:mb-10 leading-snug">
                   {currentStep.question}
                 </h3>
 
@@ -320,7 +325,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
                       <input
                         type="text"
                         aria-label="Observação (opcional)"
-                        placeholder="Alguma observação sobre seu telhado ou negócio? (Opcional)"
+                        placeholder={isMaintenance ? 'Observação sobre o sistema (opcional)' : 'Observação (opcional)'}
                         value={formData.observation || ''}
                         onChange={(e) => updateData('observation', e.target.value)}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
@@ -341,7 +346,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
                         className="flex-1 flex items-center justify-center gap-2 md:gap-3 w-full px-6 md:px-8 py-4 md:py-6 rounded-xl bg-quark-lima text-black font-semibold text-lg md:text-xl transition-colors cursor-pointer"
                       >
                         {isSending ? <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin" /> : <CheckCircle2 className="w-5 h-5 md:w-6 md:h-6" />}
-                        {isSending ? 'Enviando…' : 'Receber proposta'}
+                        {isSending ? 'Enviando…' : isMaintenance ? 'Pedir avaliação' : 'Receber proposta'}
                       </button>
                     </div>
                     {submitError && (

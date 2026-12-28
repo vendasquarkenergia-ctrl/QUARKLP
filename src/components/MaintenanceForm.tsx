@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import StepProgress from './StepProgress';
@@ -16,13 +16,17 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
   const [isSending, setIsSending] = useState(false);
   const [submitError, setSubmitError] = useState(false);
 
+  // foco no passo novo, só depois que a pessoa navegou (nunca ao abrir a página)
+  const moved = useRef(false);
+  const headingRef = useCallback((el: HTMLHeadingElement | null) => { if (el && moved.current) el.focus({ preventScroll: true }); }, []);
+
   const updateData = (key: string, value: string) => {
     setFormData(prev => ({ ...prev, [key]: value }));
   };
 
   // só avança a partir da etapa renderizada: ignora toque duplo e cliques na etapa que está saindo (animação)
-  const nextStep = () => setStep(s => (s === step ? s + 1 : s));
-  const prevStep = () => setStep(s => (s === step ? s - 1 : s));
+  const nextStep = () => { moved.current = true; setStep(s => (s === step ? s + 1 : s)); };
+  const prevStep = () => { moved.current = true; setStep(s => (s === step ? s - 1 : s)); };
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,7 +104,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                 exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
-                <h3 className="text-xl md:text-3xl font-medium tracking-tight mb-8 md:mb-10 text-white leading-snug">
+                <h3 ref={headingRef} tabIndex={-1} className="outline-none text-xl md:text-3xl font-medium tracking-tight mb-8 md:mb-10 text-white leading-snug">
                   {currentStep.question}
                 </h3>
 
@@ -123,7 +127,6 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                   <form onSubmit={(e) => { e.preventDefault(); nextStep(); }} className="space-y-4 md:space-y-6">
                     <textarea
                       required
-                      autoFocus
                       rows={4}
                       aria-label="Marca do inversor e número de painéis"
                       placeholder={currentStep.placeholder}
