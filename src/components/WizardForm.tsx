@@ -325,7 +325,7 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
                       <input
                         type="text"
                         aria-label="Observação (opcional)"
-                        placeholder={isMaintenance ? 'Observação sobre o sistema (opcional)' : 'Observação (opcional)'}
+                        placeholder="Observação (opcional)"
                         value={formData.observation || ''}
                         onChange={(e) => updateData('observation', e.target.value)}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-5 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
