@@ -41,15 +41,15 @@ const copy: ArticleCopy = {
       "blocks": [
         {
           "kind": "p",
-          "text": "Quando a empresa gera mais do que consome naquele momento, o excedente vai para a rede e vira crédito, abatido nas faturas seguintes. A conta não fica zerada: continuam nela o custo de disponibilidade (consumo mínimo de 30 kWh no monofásico, 50 kWh no bifásico e 100 kWh no trifásico), a contribuição de iluminação pública (CIP) e o Fio B sobre a energia compensada."
+          "text": "Quando a empresa gera mais do que consome naquele momento, o excedente vai para a rede e vira crédito, abatido nas faturas seguintes. A conta não fica zerada: continuam nela a contribuição de iluminação pública (CIP), a energia não compensada e o Fio B sobre a energia compensada. Em baixa tensão (Grupo B), há um valor mínimo, o custo de disponibilidade (30 kWh no monofásico, 50 kWh no bifásico e 100 kWh no trifásico), que não é somado a esses itens: vale o que for maior. Em média e alta tensão (Grupo A) não há esse mínimo, e a conta tem a demanda contratada."
         },
         {
           "kind": "p",
-          "text": "O Fio B é a parcela da tarifa que remunera o uso da rede de distribuição. Pela Lei 14.300/2022, ele é cobrado de forma crescente sobre a energia compensada de quem solicitou acesso à rede depois de janeiro de 2023: 60% em 2026, 75% em 2027 e 90% em 2028. A partir de 2029, aplicam-se as regras tarifárias da ANEEL, considerada a valoração de custos e benefícios da geração distribuída (art. 17). Quem já tinha o sistema ou protocolou a solicitação de acesso em até 12 meses da publicação da lei (janeiro de 2023) mantém a regra anterior, sem Fio B até 31/12/2045."
+          "text": "O Fio B é a parcela da tarifa que remunera o uso da rede de distribuição. Pela Lei 14.300/2022, ele é cobrado de forma crescente sobre a energia compensada de quem solicitou acesso à rede depois de 7 de janeiro de 2023: 60% em 2026, 75% em 2027 e 90% em 2028. A partir de 2029, aplicam-se as regras tarifárias da ANEEL, considerada a valoração de custos e benefícios da geração distribuída (art. 17); para pedidos feitos de 8 de janeiro a 7 de julho de 2023, a partir de 2031. Quem já tinha o sistema em 7 de janeiro de 2022, ou pediu o acesso até 7 de janeiro de 2023 e ligou o sistema no prazo da lei, mantém a regra anterior, sem Fio B até 31/12/2045. Usinas acima de 500 kW em autoconsumo remoto ou geração compartilhada podem ter regra própria."
         },
         {
           "kind": "p",
-          "text": "A redução na conta depende do consumo da empresa, do horário de funcionamento e do peso do Fio B, da CIP e do custo de disponibilidade na tarifa. A simulação pela conta dá uma referência; o número do seu caso sai da análise elétrica."
+          "text": "A redução na conta depende do consumo da empresa, do horário de funcionamento, do grupo tarifário e do peso do Fio B e da CIP. A simulação pela conta dá uma referência; o número do seu caso sai da análise elétrica."
         }
       ]
     },
@@ -119,7 +119,7 @@ const copy: ArticleCopy = {
   "faq": [
     {
       "q": "A conta da empresa fica zerada com energia solar?",
-      "a": "Não. Continuam na fatura o custo de disponibilidade, a contribuição de iluminação pública (CIP) e o Fio B sobre a energia compensada. O sistema abate o consumo em kWh por meio dos créditos gerados."
+      "a": "Não. Continuam na fatura a contribuição de iluminação pública (CIP), a energia não compensada e o Fio B sobre a energia compensada. Na baixa tensão há ainda um valor mínimo (custo de disponibilidade); na média e alta tensão, a demanda contratada. O sistema abate o consumo em kWh por meio dos créditos gerados."
     },
     {
       "q": "Qual é a diferença entre o sistema residencial e o empresarial?",

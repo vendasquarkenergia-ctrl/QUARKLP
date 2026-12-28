@@ -31,14 +31,14 @@ const copy: ArticleCopy = {
       "blocks": [
         {
           "kind": "p",
-          "text": "Quando o sistema gera mais do que a casa consome naquele momento, o excedente vai para a rede e vira crédito. Esses créditos abatem o consumo das faturas seguintes. A conta solar, porém, não fica zerada: três itens continuam nela."
+          "text": "Quando o sistema gera mais do que a casa consome naquele momento, o excedente vai para a rede e vira crédito. Esses créditos abatem o consumo das faturas seguintes. A conta solar, porém, não fica zerada. Veja o que continua nela."
         },
         {
           "kind": "list",
           "items": [
-            "**Custo de disponibilidade.** É o valor mínimo para manter a conexão ativa, equivalente a um consumo de 30 kWh no monofásico, 50 kWh no bifásico e 100 kWh no trifásico.",
+            "**Custo de disponibilidade.** É o valor mínimo da conta, equivalente a um consumo de 30 kWh no monofásico, 50 kWh no bifásico e 100 kWh no trifásico. Ele não é somado ao consumo e ao Fio B: vale o que for maior.",
             "**Contribuição de iluminação pública (CIP).** Continua na fatura, porque não é energia consumida.",
-            "**Fio B.** É a parcela da tarifa que remunera o uso da rede de distribuição. Pela Lei 14.300/2022, ele incide sobre a energia compensada de forma crescente para quem solicitou acesso à rede depois de janeiro de 2023: 60% em 2026, 75% em 2027 e 90% em 2028. A partir de 2029, aplicam-se as regras tarifárias da ANEEL, considerada a valoração de custos e benefícios da geração distribuída (art. 17). Quem já tinha o sistema ou protocolou a solicitação de acesso em até 12 meses da publicação da lei (janeiro de 2023) mantém a regra anterior, sem Fio B até 31/12/2045."
+            "**Fio B.** É a parcela da tarifa que remunera o uso da rede de distribuição. Pela Lei 14.300/2022, ele incide sobre a energia compensada de forma crescente para quem solicitou acesso à rede depois de 7 de janeiro de 2023: 60% em 2026, 75% em 2027 e 90% em 2028. A partir de 2029, aplicam-se as regras tarifárias da ANEEL, considerada a valoração de custos e benefícios da geração distribuída (art. 17); para pedidos feitos de 8 de janeiro a 7 de julho de 2023, a partir de 2031. Quem já tinha o sistema em 7 de janeiro de 2022, ou pediu o acesso até 7 de janeiro de 2023 e ligou o sistema no prazo da lei, mantém a regra anterior, sem Fio B até 31/12/2045."
           ]
         },
         {
@@ -54,7 +54,7 @@ const copy: ArticleCopy = {
         {
           "kind": "list",
           "items": [
-            "**Análise elétrica antes do orçamento.** Consumo, padrão de entrada e viabilidade do telhado — estrutura, orientação e sombreamento — entram na conta antes de qualquer número.",
+            "**Análise elétrica antes do orçamento.** A conta de luz é o ponto de partida.",
             "**Peças Tier 1.** Módulos e inversores Tier 1, escolhidos para o porte do sistema.",
             "**Projeto e homologação na Equatorial.** A aprovação do acesso à rede faz parte do escopo, junto com a instalação e o comissionamento.",
             "**Equipe com EPI e obra limpa.**",
@@ -113,7 +113,7 @@ const copy: ArticleCopy = {
   "faq": [
     {
       "q": "A conta de luz fica zerada com energia solar?",
-      "a": "Não. Continuam na fatura o custo de disponibilidade, a contribuição de iluminação pública (CIP) e o Fio B sobre a energia compensada. O que o sistema faz é abater o consumo em kWh com os créditos gerados."
+      "a": "Não. Continuam na fatura a contribuição de iluminação pública (CIP) e a energia: o que os créditos não cobriram mais o Fio B sobre a energia compensada, ou o custo de disponibilidade, o que for maior. O que o sistema faz é abater o consumo em kWh com os créditos gerados."
     },
     {
       "q": "Como funciona a simulação pela conta de luz?",
@@ -125,7 +125,7 @@ const copy: ArticleCopy = {
     },
     {
       "q": "Meu telhado serve?",
-      "a": "A viabilidade é definida na análise elétrica e estrutural, que considera estrutura, orientação, sombreamento e área disponível. A Quark não fecha orçamento sem essa análise."
+      "a": "Depende de cada casa. A Quark faz a análise elétrica antes do orçamento; fale com a equipe para avaliar o seu telhado."
     },
     {
       "q": "O que acontece depois da instalação?",

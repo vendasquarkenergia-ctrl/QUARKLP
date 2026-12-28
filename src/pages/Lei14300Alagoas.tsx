@@ -17,7 +17,7 @@ const copy: ArticleCopy = {
       "blocks": [
         {
           "kind": "p",
-          "text": "Até 2022, quem instalava um sistema solar compensava a energia injetada na rede pela tarifa cheia. A Lei 14.300/2022 manteve a compensação, mas criou uma cobrança progressiva do Fio B sobre a energia compensada para quem solicitou acesso à rede depois de janeiro de 2023, ou seja, após o prazo de 12 meses contado da publicação da lei. O Fio B é a parte da tarifa que remunera o uso dos fios da distribuidora."
+          "text": "Até 2022, quem instalava um sistema solar compensava a energia injetada na rede pela tarifa cheia. A Lei 14.300/2022 manteve a compensação, mas criou uma cobrança progressiva do Fio B sobre a energia compensada para quem solicitou acesso à rede depois de 7 de janeiro de 2023, ou seja, após o prazo de 12 meses contado da publicação da lei. O Fio B é a parte da tarifa que remunera o uso dos fios da distribuidora."
         },
         {
           "kind": "p",
@@ -62,20 +62,20 @@ const copy: ArticleCopy = {
             ],
             [
               "2029 em diante",
-              "Aplicam-se as regras tarifárias da ANEEL, considerada a valoração de custos e benefícios da geração distribuída (art. 17)"
+              "Regras tarifárias da ANEEL (art. 17). Para pedidos feitos de 8/1 a 7/7/2023, só a partir de 2031"
             ]
           ],
-          "footnote": "Percentuais do Art. 27 da Lei 14.300/2022 para unidades enquadradas como GD II (solicitação de acesso protocolada após o prazo de 12 meses da publicação da lei, ou seja, depois de janeiro de 2023)."
+          "footnote": "Percentuais do Art. 27 da Lei 14.300/2022 para unidades enquadradas como GD II (solicitação de acesso protocolada depois de 7 de janeiro de 2023). Usinas acima de 500 kW em autoconsumo remoto ou geração compartilhada podem ter regra própria."
         }
       ]
     },
     {
       "id": "secao-3",
-      "title": "Quem já tinha o sistema ou solicitou acesso até janeiro de 2023",
+      "title": "Quem já tinha o sistema ou solicitou acesso até 7 de janeiro de 2023",
       "blocks": [
         {
           "kind": "p",
-          "text": "Quem já tinha o sistema ou protocolou a solicitação de acesso em até 12 meses da publicação da lei (janeiro de 2023) mantém as regras anteriores: compensação pela tarifa cheia, sem cobrança do Fio B, até 31/12/2045. É o chamado direito adquirido. Se o seu sistema é anterior a essa data, o parecer de acesso é o documento que mostra o enquadramento."
+          "text": "Quem já tinha o sistema em 7 de janeiro de 2022, ou pediu o acesso até 7 de janeiro de 2023 e ligou o sistema no prazo da lei, mantém as regras anteriores: compensação pela tarifa cheia, sem cobrança do Fio B, até 31/12/2045. O benefício não vale para potência aumentada depois dessa data e pode ser perdido, por exemplo, com o encerramento do contrato. É o chamado direito adquirido. Se o seu sistema é anterior a essa data, o parecer de acesso é o documento que mostra o enquadramento."
         }
       ]
     },
@@ -85,14 +85,14 @@ const copy: ArticleCopy = {
       "blocks": [
         {
           "kind": "p",
-          "text": "Mesmo com o sistema gerando, a conta não fica zerada. O que aparece na fatura é a soma de itens que a lei e a regulação mantêm:"
+          "text": "Mesmo com o sistema gerando, a conta não fica zerada. Estes são os itens que a lei e a regulação mantêm na baixa tensão (Grupo B):"
         },
         {
           "kind": "list",
           "items": [
             "**Energia não compensada.** O consumo que os créditos não cobriram.",
             "**Fio B sobre a energia compensada.** O percentual do ano, conforme a tabela acima.",
-            "**Custo de disponibilidade.** O mínimo para manter a conexão ativa, equivalente a 30 kWh no monofásico, 50 kWh no bifásico e 100 kWh no trifásico, conforme a regulação da ANEEL.",
+            "**Custo de disponibilidade.** É o valor mínimo da conta (30 kWh no monofásico, 50 kWh no bifásico e 100 kWh no trifásico). Ele não é somado à energia e ao Fio B: vale o que for maior.",
             "**Contribuição de iluminação pública (CIP).** Continua na fatura."
           ]
         },
@@ -126,15 +126,15 @@ const copy: ArticleCopy = {
   "faq": [
     {
       "q": "A Lei 14.300/2022 acabou com a compensação de energia?",
-      "a": "Não. A compensação continua existindo. O que a lei criou foi uma cobrança progressiva do Fio B sobre a energia compensada para quem solicitou acesso à rede depois de janeiro de 2023."
+      "a": "Não. A compensação continua existindo. O que a lei criou foi uma cobrança progressiva do Fio B sobre a energia compensada para quem solicitou acesso à rede depois de 7 de janeiro de 2023."
     },
     {
       "q": "Quem instalou antes de 2023 paga Fio B?",
-      "a": "Quem já tinha o sistema ou protocolou a solicitação de acesso em até 12 meses da publicação da lei (janeiro de 2023) mantém a regra anterior, sem Fio B, até 31/12/2045."
+      "a": "Quem já tinha o sistema em 7 de janeiro de 2022, ou pediu o acesso até 7 de janeiro de 2023 e ligou o sistema no prazo da lei, mantém a regra anterior, sem Fio B, até 31/12/2045. Quem pediu o acesso depois disso paga."
     },
     {
       "q": "A conta de luz fica zerada?",
-      "a": "Não. Continuam na fatura a energia não compensada, o Fio B sobre a energia compensada, o custo de disponibilidade e a CIP, conforme o seu consumo."
+      "a": "Não. Na baixa tensão, continuam na fatura a CIP e a energia: o que os créditos não cobriram mais o Fio B sobre a energia compensada, ou o custo de disponibilidade, o que for maior."
     },
     {
       "q": "O que é o Fio B?",
@@ -158,7 +158,7 @@ const copy: ArticleCopy = {
     "whatsappLabel": "Falar com um especialista no WhatsApp"
   },
   "related": "Veja também: [energia solar residencial em Maceió](/energia-solar-residencial-maceio) e [energia solar para empresas em Maceió](/energia-solar-para-empresas-maceio).",
-  "sourcesNote": "Fontes: Lei nº 14.300/2022 e Resolução Normativa ANEEL nº 1.000/2021."
+  "sourcesNote": "Fontes: Lei nº 14.300/2022 e Resolução Normativa ANEEL nº 1.000/2021, atualizada pela nº 1.059/2023."
 };
 
 export default function Lei14300Alagoas() {
