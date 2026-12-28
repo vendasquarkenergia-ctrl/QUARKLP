@@ -133,7 +133,7 @@ export default function BillSimulator() {
         <p className="text-sm md:text-base text-ink-400 mb-3">Simulação pela sua conta de luz</p>
         <h2 className="font-heading text-3xl md:text-5xl font-medium tracking-[-0.04em] leading-tight mb-4">Veja o sistema indicado <span className="text-quark-gray">e a economia estimada.</span></h2>
         <p className="text-ink-400 text-base md:text-lg mb-8 md:mb-12">
-          Envie a foto ou o PDF da sua fatura (ou digite o consumo) e veja o sistema indicado e uma estimativa de economia. A conta continua com o custo de disponibilidade (taxa mínima), a contribuição de iluminação pública (CIP) e o Fio B sobre a energia compensada.
+          Envie a foto ou o PDF da sua fatura (ou digite o consumo) e veja o sistema indicado e uma estimativa de economia. A conta continua com a contribuição de iluminação pública (CIP) e a energia: o que os créditos não cobriram mais o Fio B sobre a energia compensada, ou o custo de disponibilidade (taxa mínima), o que for maior.
         </p>
 
         <div className={card}>
@@ -204,7 +204,7 @@ export default function BillSimulator() {
                     <p className="text-sm text-ink-300">Economia estimada por mês</p>
                     <p className="font-mono tabular-nums text-5xl md:text-6xl font-medium tracking-[-0.03em] text-quark-lima mt-2">{brl(est.monthly_savings)}</p>
                     <p className="text-ink-400 mt-2">conta de {brl(est.bill_before)} para cerca de {brl(est.bill_after)}</p>
-                    <p className="text-xs text-ink-500 mt-3">O custo de disponibilidade (taxa mínima), a iluminação pública (CIP) e o Fio B continuam na sua conta.</p>
+                    <p className="text-xs text-ink-500 mt-3">A iluminação pública (CIP) continua na sua conta. Sobre a energia, vale o Fio B sobre a energia compensada ou o custo de disponibilidade (taxa mínima), o que for maior.</p>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3">
                     <Info icon={<Zap />} title={`${int(bill.consumption_kwh)} kWh/mês`} sub={`Consumo${bill.reference_month ? ` · ref. ${bill.reference_month}` : ''}`} />
