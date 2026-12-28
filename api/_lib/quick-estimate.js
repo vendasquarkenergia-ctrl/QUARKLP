@@ -53,9 +53,9 @@ var SEASONAL_MEAN = SEASONAL_RAW.reduce((a, b) => a + b, 0) / 12;
 var SEASONAL = SEASONAL_RAW.map((f) => f / SEASONAL_MEAN);
 var DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 var AVAILABILITY_KWH = { mono: 30, bi: 50, tri: 100 };
+var n = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
 var GRID_EMISSION_T_PER_MWH = 0.0385;
 var CO2_PER_TREE_T_YEAR = 72e-4;
-var n = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
 var FIO_B_SCHEDULE = { 2023: 0.15, 2024: 0.3, 2025: 0.45, 2026: 0.6, 2027: 0.75, 2028: 0.9 };
 function fioBFactor(year) {
   if (year <= 2022) return 0;
@@ -230,9 +230,11 @@ function quickEstimate(p) {
       sunHours,
       connectionType,
       fioBTariff: p.fioBTariff ?? DEFAULT_INPUTS.fioBTariff,
-      publicLighting: lighting
+      publicLighting: lighting,
+      tariffIncrease: p.tariffIncrease ?? DEFAULT_INPUTS.tariffIncrease
     },
-    0
+    0,
+    p.startYear
   );
   return {
     consumption,
@@ -246,6 +248,7 @@ function quickEstimate(p) {
     savingsPct: energy.savingsPct,
     annualSavings: energy.annualSavings,
     savings25y: energy.savings25y,
+    yearlySavings: energy.cashflow.map((c) => c.savings),
     co2Tons25y: energy.co2TonsPerYear * 25,
     trees: energy.treesEquivalent
   };
