@@ -49,7 +49,7 @@ const copy: ArticleCopy = {
         },
         {
           "kind": "p",
-          "text": "A redução na conta pode chegar a até 80% e depende do consumo da empresa, do horário de funcionamento e do peso do Fio B, da CIP e do custo de disponibilidade na tarifa. A simulação pela conta dá uma referência; o número do seu caso sai da análise elétrica."
+          "text": "A redução na conta depende do consumo da empresa, do horário de funcionamento e do peso do Fio B, da CIP e do custo de disponibilidade na tarifa. A simulação pela conta dá uma referência; o número do seu caso sai da análise elétrica."
         }
       ]
     },

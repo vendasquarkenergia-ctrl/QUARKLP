@@ -98,7 +98,7 @@ const copy: ArticleCopy = {
         },
         {
           "kind": "p",
-          "text": "A redução na conta pode chegar a até 80%, e depende do peso desses itens no seu consumo, do horário em que você consome e do porte do sistema."
+          "text": "A redução na conta depende do peso desses itens no seu consumo, do horário em que você consome e do porte do sistema."
         }
       ]
     },
@@ -108,7 +108,7 @@ const copy: ArticleCopy = {
       "blocks": [
         {
           "kind": "p",
-          "text": "Quando o sistema gera mais do que o imóvel consome, o excedente vira crédito. Os créditos são usados para abater o consumo das faturas seguintes, conforme a regulação vigente — o prazo de validade está em discussão. É por isso que o dimensionamento pelo perfil de consumo importa mais do que a potência máxima que cabe no telhado."
+          "text": "Quando o sistema gera mais do que o imóvel consome, o excedente vira crédito. Os créditos são usados para abater o consumo das faturas seguintes, conforme a regulação vigente. É por isso que o dimensionamento pelo perfil de consumo importa mais do que a potência máxima que cabe no telhado."
         }
       ]
     },
@@ -158,7 +158,7 @@ const copy: ArticleCopy = {
     "whatsappLabel": "Falar com um especialista no WhatsApp"
   },
   "related": "Veja também: [energia solar residencial em Maceió](/energia-solar-residencial-maceio) e [energia solar para empresas em Maceió](/energia-solar-para-empresas-maceio).",
-  "sourcesNote": "Fontes: Lei nº 14.300/2022 e Resolução Normativa ANEEL nº 1.000/2021. Prazos e escopo: ficha da oferta Quark."
+  "sourcesNote": "Fontes: Lei nº 14.300/2022 e Resolução Normativa ANEEL nº 1.000/2021."
 };
 
 export default function Lei14300Alagoas() {

@@ -43,7 +43,7 @@ const copy: ArticleCopy = {
         },
         {
           "kind": "p",
-          "text": "A redução na conta pode chegar a até 80%. O percentual do seu caso depende de quanto você consome, do horário em que consome e do peso desses itens na tarifa da sua ligação. A simulação pela conta de luz mostra uma referência; o número final sai da análise elétrica."
+          "text": "A redução na conta depende de quanto você consome, do horário em que consome e do peso desses itens na tarifa da sua ligação. A simulação pela conta de luz mostra uma referência; o número final sai da análise elétrica."
         }
       ]
     },

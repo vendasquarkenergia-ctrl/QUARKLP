@@ -1,6 +1,8 @@
 import { Fragment } from 'react';
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import { WHATSAPP_URL } from '../lib/constants';
+import { whatsappUrl } from '../lib/constants';
+
+const WHATSAPP_MSG = "Olá! Vim pelo site e quero falar com a Quark sobre energia solar.";
 
 export type Block =
   | { kind: 'p'; text: string }
@@ -47,7 +49,7 @@ export function Inline({ text }: { text: string }) {
         const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
         if (link) {
           const [, label, rawHref] = link;
-          const href = rawHref === 'WHATSAPP_URL' ? WHATSAPP_URL : rawHref;
+          const href = rawHref === "WHATSAPP_URL" ? whatsappUrl(WHATSAPP_MSG) : rawHref;
           const external = href.startsWith('http');
           return (
             <a
@@ -208,7 +210,7 @@ export default function ContentPage({ copy }: { copy: ArticleCopy }) {
               {copy.cta.primaryLabel}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={ctaSecondary}>
+            <a href={whatsappUrl(WHATSAPP_MSG)} target="_blank" rel="noopener noreferrer" className={ctaSecondary}>
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               {copy.cta.whatsappLabel}
             </a>
