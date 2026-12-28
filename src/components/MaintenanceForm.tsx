@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import StepProgress from './StepProgress';
-import { insertLead } from '../lib/leads';
+import { maintenanceLead, sendLead } from '../lib/leads';
 import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
 
@@ -31,28 +31,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
     setIsSending(true);
 
     try {
-      const newLeadId = crypto.randomUUID();
-      const leadData = {
-        id: newLeadId,
-        name: formData.name || 'Não informado',
-        phone: formData.whatsapp || 'Não informado',
-        city: 'Não informado',
-        value: 0,
-        monthlyConsumption: 0,
-        status: 'Lead',
-        assignee: 'Sistema',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        history: [{
-          id: Date.now().toString(),
-          action: 'Criação',
-          details: `Lead cadastrado via Landing Page (Manutenção). Tipo: ${formData.urgency || 'Não informado'}. Última manutenção: ${formData.last_maintenance || 'Não informado'}. Sintomas: ${formData.symptoms || 'Não informado'}. Inversor/Painéis: ${formData.structure || 'Não informado'}.`,
-          timestamp: new Date().toISOString(),
-          author: 'Landing Page'
-        }]
-      };
-
-      await insertLead(newLeadId, leadData);
+      await sendLead(maintenanceLead(formData, `Tipo: ${formData.urgency || 'Não informado'}. Última manutenção: ${formData.last_maintenance || 'Não informado'}. Sintomas: ${formData.symptoms || 'Não informado'}. Inversor/Painéis: ${formData.structure || 'Não informado'}.`));
       onSubmit();
     } catch (error) {
       console.error('Erro ao salvar lead de manutenção:', error);

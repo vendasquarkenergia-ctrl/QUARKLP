@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import StepProgress from './StepProgress';
-import { insertLead } from '../lib/leads';
+import { maintenanceLead, quoteLead, sendLead } from '../lib/leads';
 import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
 
@@ -53,37 +53,10 @@ export default function WizardForm({ onSubmit }: WizardFormProps) {
     setIsSending(true);
 
     try {
-      const newLeadId = crypto.randomUUID();
-      const leadData = {
-        id: newLeadId,
-        name: formData.name || 'Não informado',
-        phone: formData.whatsapp || 'Não informado',
-        city: formData.city ? `${formData.city} - ${formData.state}` : 'Não informado',
-        value: isMaintenance ? 0 : Number(formData.bill || 0),
-        monthlyConsumption: 0,
-        status: 'Lead',
-        assignee: 'Sistema',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        history: [{
-          id: Date.now().toString(),
-          action: 'Criação',
-          details: `Lead cadastrado via Landing Page (Orçamento).
-Serviço: ${formData.service || 'Não informado'}
-Cidade: ${formData.city ? `${formData.city} - ${formData.state}` : 'Não informado'}
-Fatura Média: R$ ${formData.bill || '0'}
-Telhado: ${formData.roofType || 'Não informado'}
-Aumento de Consumo: ${formData.consumptionIncrease || 'Não informado'}
-Impacto Financeiro (Dor): ${formData.implication || 'Não informado'}
-Critérios Decisivos (Expectativa): ${formData.needPayoff || 'Não informado'}
-Observação: ${formData.observation || 'Nenhuma'}`,
-          timestamp: new Date().toISOString(),
-          author: 'Landing Page'
-        }]
-      };
-
-      await insertLead(newLeadId, leadData);
-      onSubmit(isMaintenance ? 0 : leadData.value);
+      await sendLead(isMaintenance
+        ? maintenanceLead(formData, `Serviço: ${MANUTENCAO}. Observação: ${formData.observation || 'Nenhuma'}.`)
+        : quoteLead(formData));
+      onSubmit(isMaintenance ? 0 : Number(formData.bill || 0));
     } catch (error) {
       console.error('Erro ao salvar lead no Supabase:', error);
       setIsSending(false);
