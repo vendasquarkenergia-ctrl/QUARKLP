@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'luci
 import StepProgress from './StepProgress';
 import { maintenanceLead, sendLead } from '../lib/leads';
 import { WHATSAPP_URL } from '../lib/constants';
-import { formatPhone } from '../lib/utils';
+import { formatPhone, isValidPhone, PHONE_ERROR } from '../lib/utils';
 import { isLikelyBot } from '../lib/antibot';
 
 type MaintenanceFormProps = {
@@ -16,6 +16,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [isSending, setIsSending] = useState(false);
   const [submitError, setSubmitError] = useState(false);
+  const [phoneError, setPhoneError] = useState(false);
   const [openedAt] = useState(() => Date.now());
 
   // foco no passo novo, só depois que a pessoa navegou (nunca ao abrir a página)
@@ -33,6 +34,11 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSending) return;
+    // antes do anti-robô: pessoa rápida com número errado não pode ver "obrigado"
+    if (!isValidPhone(formData.whatsapp || '')) {
+      setPhoneError(true);
+      return;
+    }
     // robô: finge sucesso sem gravar nada e sem mensagem de erro
     if (isLikelyBot(new FormData(e.currentTarget).get('qk_confirma'), Date.now() - openedAt)) {
       onSubmit();
@@ -170,9 +176,11 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                         autoComplete="tel"
                         placeholder="WhatsApp (ex.: 82 99999-9999)"
                         value={formData.whatsapp || ''}
-                        onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
+                        onChange={(e) => { setPhoneError(false); updateData('whatsapp', formatPhone(e.target.value)); }}
+                        aria-invalid={phoneError}
                         className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
                       />
+                      {phoneError && <p role="alert" className="text-sm text-quark-alert">{PHONE_ERROR}</p>}
                       {/* honeypot: fora da tela e fora da tabulação; pessoa nunca preenche */}
                       <input
                         type="text"
