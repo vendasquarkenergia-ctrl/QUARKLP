@@ -166,7 +166,7 @@ export default function PainSection({ isUnlocked = true, initialBill = 500 }: Pa
                     </p>
                     
                     <button 
-                      onClick={() => document.getElementById('wizard-form')?.scrollIntoView({ behavior: 'smooth' })}
+                      onClick={() => document.getElementById('wizard-form')?.scrollIntoView()}
                       className="w-full bg-quark-lima text-black font-semibold px-6 py-4 rounded-xl hover:brightness-110 transition-colors flex items-center justify-center gap-3 group"
                     >
                       Liberar minha projeção

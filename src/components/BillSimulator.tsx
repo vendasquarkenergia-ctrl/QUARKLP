@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Building2, CheckCircle2, FileUp, Gauge, Keyboard, Loader2, Lock, Receipt, Sun, Zap } from 'lucide-react';
 import { formatPhone } from '../lib/utils';
@@ -51,7 +51,8 @@ async function imageToJpeg(file: File) {
 }
 
 async function api<T>(body: Record<string, unknown>): Promise<T> {
-  const res = await fetch('/api/fatura', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await fetch('/api/fatura', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .catch(() => { throw new Error('Sem conexão. Confira sua internet e tente de novo.'); });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.success) throw new Error(data.error || 'Não conseguimos processar agora. Tente de novo.');
   return data as T;
@@ -67,10 +68,15 @@ export default function BillSimulator() {
   const [result, setResult] = useState<{ capture_id: string; bill: Bill; estimate: Estimate } | null>(null);
   const [form, setForm] = useState({ name: '', phone: '', city: '', website: '' });
 
+  // foco no passo novo, só depois que a pessoa navegou (nunca ao abrir a página)
+  const moved = useRef(false);
+  const stepRef = useCallback((el: HTMLDivElement | null) => { if (el && moved.current) el.focus({ preventScroll: true }); }, []);
+
   const go = (s: Step) => {
+    moved.current = true;
     setError('');
     setStep(s);
-    document.getElementById('fatura')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('fatura')?.scrollIntoView({ behavior: 'auto', block: 'start' });
   };
 
   const start = async (body: Record<string, unknown>) => {
@@ -138,7 +144,7 @@ export default function BillSimulator() {
 
         <div className={card}>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
+            <motion.div key={step} ref={stepRef} tabIndex={-1} className="outline-none" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
               {(step === 'inicio' || step === 'manual') && (
                 <>
                   <label className="flex items-start gap-3 text-sm md:text-base text-ink-300 leading-snug mb-6 cursor-pointer">
@@ -242,7 +248,7 @@ export default function BillSimulator() {
               )}
 
               {error && (
-                <p role="alert" className="mt-5 text-red-400">
+                <p role="alert" className="mt-5 text-quark-alert">
                   {error}
                 </p>
               )}
