@@ -34,7 +34,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
     e.preventDefault();
     if (isSending) return;
     // robô: finge sucesso sem gravar nada e sem mensagem de erro
-    if (isLikelyBot(new FormData(e.currentTarget).get('website'), Date.now() - openedAt)) {
+    if (isLikelyBot(new FormData(e.currentTarget).get('qk_confirma'), Date.now() - openedAt)) {
       onSubmit();
       return;
     }
@@ -176,7 +176,10 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       {/* honeypot: fora da tela e fora da tabulação; pessoa nunca preenche */}
                       <input
                         type="text"
-                        name="website"
+                        name="qk_confirma"
+                        data-1p-ignore
+                        data-lpignore="true"
+                        data-bwignore
                         tabIndex={-1}
                         autoComplete="off"
                         aria-hidden="true"
