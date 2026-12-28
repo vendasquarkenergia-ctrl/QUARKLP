@@ -8,8 +8,8 @@ export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
   const [height, setHeight] = useState(0);
   const box = useRef<HTMLDivElement>(null);
-  // some enquanto um formulário ou o botão do topo passar pela faixa onde o aviso fica, para não cobrir os botões
-  const covered = useCovered(height + 24, visible, `${FORMS}, [data-cta-topo]`);
+  // fica no topo, por cima do cabeçalho; some se um formulário ou o botão principal passar por baixo dele
+  const covered = useCovered(height, visible, `${FORMS}, [data-cta-topo]`, 'top');
 
   useEffect(() => {
     const { ga4, meta } = envIds();
@@ -34,31 +34,29 @@ export default function CookieBanner() {
     if (value === 'accepted') loadTracking();
   };
 
-  const button = 'min-h-11 flex-1 rounded-full px-4 py-2 text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-quark-lima';
+  // os dois botões com o mesmo destaque
+  const button = 'min-h-11 flex-1 md:flex-none md:w-32 rounded-full border border-quark-lima px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-quark-lima';
 
   return (
-    <>
-      {/* espaço no fim da página: o rodapé não fica preso atrás do aviso */}
-      <div aria-hidden="true" style={{ height: height + 24 }} />
-      <div
-        ref={box}
-        role="region"
-        aria-label="Aviso de cookies"
-        // a direita fica livre para o botão do WhatsApp
-        className={`fixed bottom-3 left-3 right-[84px] z-40 rounded-2xl border border-white/10 bg-quark-darker p-3 shadow-[0_8px_32px_rgba(0,0,0,0.5)] md:bottom-6 md:left-6 md:right-auto md:w-96 md:p-4 ${covered ? 'invisible' : ''}`}
-      >
-        <p className="text-xs leading-relaxed text-ink-200 md:text-sm">
-          Usamos cookies de medição (Google Analytics e Meta Pixel) para saber de onde vêm os visitantes. Só carregam se você aceitar.
+    <div
+      ref={box}
+      role="region"
+      aria-label="Aviso de cookies"
+      className={`fixed inset-x-0 top-0 z-[60] border-b border-white/10 bg-quark-darker px-3 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.5)] ${covered ? 'invisible' : ''}`}
+    >
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 md:min-h-12 md:flex-row md:items-center md:justify-between md:gap-6 md:px-5">
+        <p className="text-xs leading-4 text-ink-200 md:text-sm md:leading-5">
+          Cookies de medição (Google Analytics e Meta Pixel) só carregam se você aceitar.
         </p>
-        <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => choose('declined')} className={`${button} border border-white/20 font-medium text-ink-200 hover:text-white`}>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" onClick={() => choose('declined')} className={button}>
             Recusar
           </button>
-          <button type="button" onClick={() => choose('accepted')} className={`${button} bg-quark-lima font-semibold text-black hover:opacity-90`}>
+          <button type="button" onClick={() => choose('accepted')} className={button}>
             Aceitar
           </button>
         </div>
       </div>
-    </>
+    </div>
   );
 }
