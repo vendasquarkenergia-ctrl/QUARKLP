@@ -119,3 +119,56 @@ test('honeypot responde ok sem gravar; falha no CRM devolve a captura', async ()
   assert.equal(lead.status, 500);
   assert.equal(tables.bill_captures[0].status, 'lida');
 });
+
+const ler = (ocr: Record<string, unknown>) => {
+  const f = deps({ ocr: async () => ({ ...OCR_OK, ...ocr }) });
+  return handleFatura({ action: 'ler', file: PDF, mimeType: 'application/pdf', consent: true }, 'ip', f.deps).then((r) => ({ r, ...f }));
+};
+const semNumero = (r: { status: number; body: Record<string, unknown> }, motivo: string) => {
+  assert.equal(r.status, 200);
+  assert.equal(r.body.estimate, null);
+  assert.equal(r.body.specialist, motivo);
+  assert.doesNotMatch(JSON.stringify(r.body), /"kwp"|modules|savings|bill_after|bill_before|generation_kwh|area_m2/);
+};
+const comNumero = (r: { status: number; body: Record<string, unknown> }) => {
+  assert.equal(r.status, 200);
+  assert.ok((r.body.estimate as any).kwp > 0);
+  assert.equal('specialist' in r.body, false);
+};
+
+test('fatura: classe de média/alta tensão ou tariff_group "A" vai para atendimento', async () => {
+  for (const consumer_class of ['A4', 'A3a Industrial', 'AS', 'Optante B', 'Grupo A', 'Comercial a4']) {
+    const { r, tables } = await ler({ consumer_class });
+    semNumero(r, 'grupo_a');
+    assert.deepEqual(tables.bill_captures[0].estimate, { specialist: 'grupo_a' });
+  }
+  semNumero((await ler({ consumer_class: '', tariff_group: 'A' })).r, 'grupo_a');
+});
+
+test('fatura: baixa tensão e classe vazia seguem com estimativa', async () => {
+  for (const consumer_class of ['B1 Residencial', 'B3 Comercial', 'B3 optante tarifa branca', '']) comNumero((await ler({ consumer_class })).r);
+  comNumero((await ler({ tariff_group: 'B' })).r);
+});
+
+test('porte acima de 75 kWp não recebe número, nos dois caminhos', async () => {
+  semNumero((await ler({ consumption_kwh: 30000, amount_brl: 21000 })).r, 'acima_75kwp');
+  const manual = (extra: Record<string, unknown>) => handleFatura({ action: 'manual', consent: true, ...extra }, 'ip', deps().deps);
+  semNumero(await manual({ consumption_kwh: 30000 }), 'acima_75kwp');
+  comNumero(await manual({ consumption_kwh: 8000 }));
+});
+
+test('manual com demanda: sem número, lead no CRM sem system_power e um só no clique duplo', async () => {
+  const { deps: d, tables } = deps();
+  comNumero(await handleFatura({ action: 'manual', consent: true, consumption_kwh: 650, has_demand: false }, 'ip', d));
+  const r = await handleFatura({ action: 'manual', consent: true, consumption_kwh: 650, has_demand: true }, 'ip', d);
+  semNumero(r, 'demanda_informada');
+  const lead = { action: 'lead', capture_id: r.body.capture_id, name: 'Ana', phone: '82999990000', city: 'Maceió' };
+  const [a, b] = await Promise.all([handleFatura(lead, 'ip', d), handleFatura(lead, 'ip', d)]);
+  assert.deepEqual([a.status, b.status].sort(), [200, 410]);
+  assert.equal(tables.opportunities.length, 1);
+  const opp = tables.opportunities[0];
+  assert.equal(opp.system_power, null);
+  assert.deepEqual([opp.source, opp.status], ['Site - Consumo', 'Lead']);
+  assert.match(opp.notes, /Sem estimativa no site \(média\/alta tensão ou porte grande\)\. Atender manualmente\./);
+  assert.doesNotMatch(opp.notes, /Estimativa mostrada/);
+});
