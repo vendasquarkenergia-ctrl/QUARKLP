@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import StepProgress from './StepProgress';
-import { insertLead } from '../lib/leads';
+import { maintenanceLead, sendLead } from '../lib/leads';
 import { WHATSAPP_URL } from '../lib/constants';
 import { formatPhone } from '../lib/utils';
 
@@ -31,28 +31,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
     setIsSending(true);
 
     try {
-      const newLeadId = crypto.randomUUID();
-      const leadData = {
-        id: newLeadId,
-        name: formData.name || 'Não informado',
-        phone: formData.whatsapp || 'Não informado',
-        city: 'Não informado',
-        value: 0,
-        monthlyConsumption: 0,
-        status: 'Lead',
-        assignee: 'Sistema',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        history: [{
-          id: Date.now().toString(),
-          action: 'Criação',
-          details: `Lead cadastrado via Landing Page (Manutenção). Tipo: ${formData.urgency || 'Não informado'}. Última manutenção: ${formData.last_maintenance || 'Não informado'}. Sintomas: ${formData.symptoms || 'Não informado'}. Inversor/Painéis: ${formData.structure || 'Não informado'}.`,
-          timestamp: new Date().toISOString(),
-          author: 'Landing Page'
-        }]
-      };
-
-      await insertLead(newLeadId, leadData);
+      await sendLead(maintenanceLead(formData, `Tipo: ${formData.urgency || 'Não informado'}. Última manutenção: ${formData.last_maintenance || 'Não informado'}. Sintomas: ${formData.symptoms || 'Não informado'}. Inversor/Painéis: ${formData.structure || 'Não informado'}.`));
       onSubmit();
     } catch (error) {
       console.error('Erro ao salvar lead de manutenção:', error);
@@ -84,15 +63,15 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
     },
     {
       id: 'structure',
-      question: 'Qual a marca do seu inversor e quantos painéis compõem sua usina?',
+      question: 'Qual é a marca do inversor e quantos painéis o sistema tem?',
       type: 'textarea',
-      placeholder: 'Ex: Inversor Growatt, 12 painéis.',
+      placeholder: 'Ex.: 12 painéis.',
     },
     {
       id: 'urgency',
-      question: 'A manutenção é para uma residência, comércio ou usina de solo?',
+      question: 'O sistema é residencial, comercial ou de solo?',
       type: 'choice',
-      options: ['Residência', 'Comércio / Indústria', 'Usina de Solo'],
+      options: ['Residência', 'Comércio / Indústria', 'Usina de solo'],
       onSelect: (val: string) => {
         updateData('urgency', val);
         nextStep();
@@ -112,7 +91,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
       <div className="max-w-3xl mx-auto">
         <StepProgress currentStep={step} totalSteps={steps.length} stepLabel="Etapa" />
 
-        <div className="bg-white/[0.02] border border-white/[0.05] rounded-3xl md:rounded-[2.5rem] p-6 md:p-12 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl relative overflow-hidden min-h-[400px] flex flex-col justify-center">
+        <div className="bg-[#0c0c0c] border border-white/[0.08] rounded-2xl md:rounded-2xl p-6 md:p-12 relative overflow-hidden min-h-[400px] flex flex-col justify-center">
           <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
@@ -121,7 +100,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                 exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
-                <h3 className="text-xl md:text-3xl font-semibold tracking-tight mb-8 md:mb-10 text-white leading-snug">
+                <h3 className="text-xl md:text-3xl font-medium tracking-tight mb-8 md:mb-10 text-white leading-snug">
                   {currentStep.question}
                 </h3>
 
@@ -131,7 +110,7 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       <button
                         key={opt}
                         onClick={() => currentStep.onSelect?.(opt)}
-                        className="flex items-center justify-between w-full p-4 md:p-5 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-quark-lima/30 transition-all group text-left cursor-pointer"
+                        className="flex items-center justify-between w-full p-4 md:p-5 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-quark-lima/30 transition-colors group text-left cursor-pointer"
                       >
                         <span className="text-base md:text-lg font-medium text-ink-300 group-hover:text-white transition-colors">{opt}</span>
                         <ChevronRight className="w-4 h-4 md:w-5 md:h-5 text-ink-600 group-hover:text-quark-lima transition-colors" />
@@ -150,11 +129,11 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                       placeholder={currentStep.placeholder}
                       value={formData[currentStep.id] || ''}
                       onChange={(e) => updateData(currentStep.id, e.target.value)}
-                      className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-all resize-none text-white placeholder:text-ink-500 font-sans"
+                      className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 focus:ring-1 focus:ring-quark-lima/50 transition-colors resize-none text-white placeholder:text-ink-500 font-sans"
                     />
                     <button
                       type="submit"
-                      className="flex items-center justify-center gap-2 w-full md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-full bg-white text-black font-semibold text-base md:text-lg hover:bg-white/90 transition-colors cursor-pointer"
+                      className="flex items-center justify-center gap-2 w-full md:w-auto px-8 md:px-10 py-4 md:py-5 rounded-xl bg-white text-black font-semibold text-base md:text-lg hover:bg-white/90 transition-colors cursor-pointer"
                     >
                       Próxima Etapa <ArrowRight className="w-4 h-4" />
                     </button>
@@ -172,26 +151,26 @@ export default function MaintenanceForm({ onSubmit }: MaintenanceFormProps) {
                         placeholder="Seu nome completo"
                         value={formData.name || ''}
                         onChange={(e) => updateData('name', e.target.value)}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
                       />
                       <input
                         type="tel"
                         required
                         aria-label="WhatsApp com DDD"
                         autoComplete="tel"
-                        placeholder="WhatsApp (ex: 82 99999-9999)"
+                        placeholder="WhatsApp (ex.: 82 99999-9999)"
                         value={formData.whatsapp || ''}
                         onChange={(e) => updateData('whatsapp', formatPhone(e.target.value))}
-                        className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-all text-white placeholder:text-ink-500 font-sans"
+                        className="w-full bg-white/[0.02] border border-white/10 rounded-xl p-4 md:p-6 text-base md:text-lg focus:outline-none focus:border-quark-lima/50 transition-colors text-white placeholder:text-ink-500 font-sans"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={isSending}
-                      className="flex items-center justify-center gap-2 md:gap-3 w-full px-8 md:px-10 py-4 md:py-5 rounded-full bg-quark-lima text-black font-semibold text-base md:text-lg transition-all cursor-pointer"
+                      className="flex items-center justify-center gap-2 md:gap-3 w-full px-8 md:px-10 py-4 md:py-5 rounded-xl bg-quark-lima text-black font-semibold text-base md:text-lg transition-colors cursor-pointer"
                     >
                       {isSending ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
-                      {isSending ? 'Enviando…' : 'Pedir diagnóstico'}
+                      {isSending ? 'Enviando…' : 'Pedir avaliação'}
                     </button>
                     {submitError && (
                       <p role="alert" className="mt-4 text-center text-sm text-quark-alert">
