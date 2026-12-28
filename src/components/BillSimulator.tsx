@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Building2, CheckCircle2, FileUp, Gauge, Keyboard, Loader2, Lock, Receipt, Sun, Zap } from 'lucide-react';
-import { formatPhone } from '../lib/utils';
+import { formatPhone, isValidPhone, PHONE_ERROR } from '../lib/utils';
 import { whatsappUrl } from '../lib/constants';
 
 const MAX_PDF = 3 * 1024 * 1024;
@@ -114,6 +114,7 @@ export default function BillSimulator() {
   const submitLead = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!result) return;
+    if (!isValidPhone(form.phone)) return setError(PHONE_ERROR);
     setBusy(true);
     setError('');
     try {
