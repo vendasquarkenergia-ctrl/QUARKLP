@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import CookieBanner from './CookieBanner';
 import Footer from './Footer';
 import Header, { type Page } from './Header';
 import WhatsAppButton from './WhatsAppButton';
@@ -10,6 +11,7 @@ export default function Layout({ page, children }: { page: Page; children: React
       <main className="flex-1">{children}</main>
       <Footer />
       <WhatsAppButton page={page} />
+      <CookieBanner />
     </div>
   );
 }

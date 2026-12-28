@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { readUtm } from './utm.ts';
+
 export type PublicLead = {
   name: string;
   phone: string;
@@ -45,8 +47,16 @@ export function maintenanceLead(a: Answers, details: string): PublicLead {
   };
 }
 
-export async function sendLead(lead: PublicLead, client?: Pick<SupabaseClient, 'rpc'>): Promise<void> {
+/** A função do CRM não tem campo de campanha: as utm_* vão nas observações, logo após a primeira linha. */
+export function withUtm(lead: PublicLead, search: string): PublicLead {
+  const utm = Object.entries(readUtm(search)).map(([k, v]) => `${k}=${v}`).join(', ');
+  if (!utm) return lead;
+  const [first, ...rest] = lead.notes.split('\n');
+  return { ...lead, notes: [first, `Campanha: ${utm.slice(0, 600)}`, ...rest].join('\n') };
+}
+
+export async function sendLead(lead: PublicLead, client?: Pick<SupabaseClient, 'rpc'>, search: string = globalThis.location?.search ?? ''): Promise<void> {
   const db = client ?? (await import('./supabase')).supabase;
-  const { error } = await db.rpc('create_public_lead', { p: lead });
+  const { error } = await db.rpc('create_public_lead', { p: withUtm(lead, search) });
   if (error) throw error;
 }
