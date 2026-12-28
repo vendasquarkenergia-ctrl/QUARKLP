@@ -1,0 +1,121 @@
+// Rodar: npm test (node --test, OCR e Supabase falsos em memória, sem rede)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { decodeBill, handleFatura, validateContact, type Deps } from './fatura.ts';
+
+const PDF = Buffer.from('%PDF-1.4 fatura').toString('base64');
+const OCR_OK = { consumption_kwh: 820, amount_brl: 901.5, tariff_rate: 1.02, utility_company: 'Equatorial Alagoas', consumer_class: 'B1 Residencial', connection_type: 'Bifásico', reference_month: '10/2026' };
+
+/** Supabase mínimo: filtros eq/gte encadeados, insert/update/select e storage. */
+function fakeDb({ failOpportunity = false } = {}) {
+  const tables: Record<string, any[]> = { bill_captures: [], opportunities: [] };
+  const files: string[] = [];
+  const query = (table: string) => {
+    const filters: ((r: any) => boolean)[] = [];
+    let op: { kind: 'select' | 'update' | 'insert'; patch?: any; head?: boolean } = { kind: 'select' };
+    const rows = () => tables[table].filter((r) => filters.every((f) => f(r)));
+    const run = () => {
+      if (op.kind === 'insert') {
+        if (table === 'opportunities' && failOpportunity) return { data: null, error: { message: 'boom' } };
+        const row = { id: op.patch.id ?? `opp-${tables[table].length + 1}`, created_at: new Date().toISOString(), status: 'lida', ...op.patch };
+        tables[table].push(row);
+        return { data: [row], error: null };
+      }
+      const hit = rows();
+      if (op.kind === 'update') hit.forEach((r) => Object.assign(r, op.patch));
+      return { data: hit, error: null, count: hit.length };
+    };
+    const q: any = {
+      select: (_c?: string, o?: { head?: boolean }) => { if (op.kind === 'select') op = { kind: 'select', head: o?.head }; return q; },
+      insert: (patch: any) => { op = { kind: 'insert', patch }; return q; },
+      update: (patch: any) => { op = { kind: 'update', patch }; return q; },
+      eq: (k: string, v: unknown) => { filters.push((r) => r[k] === v); return q; },
+      gte: (k: string, v: string) => { filters.push((r) => r[k] >= v); return q; },
+      single: async () => { const r = run(); return { data: r.data?.[0] ?? null, error: r.error }; },
+      maybeSingle: async () => { const r = run(); return { data: r.data?.[0] ?? null, error: r.error }; },
+      then: (ok: any, ko: any) => Promise.resolve(run()).then(ok, ko),
+    };
+    return q;
+  };
+  const db = {
+    from: query,
+    rpc: async () => ({ data: { tariff: 1.0, sunHours: 5.2 }, error: null }),
+    storage: { from: () => ({ upload: async (p: string) => (files.push(p), { error: null }), remove: async (ps: string[]) => (ps.forEach((p) => files.splice(files.indexOf(p), 1)), { error: null }) }) },
+  };
+  return { db, tables, files };
+}
+
+const deps = (over: Partial<Deps> & { failOpportunity?: boolean } = {}) => {
+  const f = fakeDb({ failOpportunity: over.failOpportunity });
+  return { ...f, deps: { db: f.db, ocr: over.ocr ?? (async () => OCR_OK) } as Deps };
+};
+
+test('decodeBill confere assinatura, tipo e tamanho', () => {
+  assert.ok('buffer' in decodeBill(PDF, 'application/pdf'));
+  assert.ok('error' in decodeBill(PDF, 'image/png'));
+  assert.ok('error' in decodeBill(PDF, 'text/html'));
+  assert.ok('error' in decodeBill(Buffer.concat([Buffer.from('%PDF-'), Buffer.alloc(3 * 1024 * 1024)]).toString('base64'), 'application/pdf'));
+});
+
+test('validateContact exige nome, WhatsApp com DDD e cidade', () => {
+  assert.deepEqual(validateContact({ name: ' Ana ', phone: '(82) 99999-0000', city: 'Maceió' }), { name: 'Ana', phone: '82999990000', city: 'Maceió' });
+  assert.ok('error' in validateContact({ name: 'Ana', phone: '9999', city: 'Maceió' }));
+});
+
+test('fatura: lê, estima, guarda arquivo e vira oportunidade "Site - Fatura" com consumo', async () => {
+  const { deps: d, tables, files } = deps();
+  assert.equal((await handleFatura({ action: 'ler', file: PDF, mimeType: 'application/pdf' }, '1.1.1.1', d)).status, 400); // sem consentimento
+
+  const r = await handleFatura({ action: 'ler', file: PDF, mimeType: 'application/pdf', consent: true }, '1.1.1.1', d);
+  assert.equal(r.status, 200);
+  const est = r.body.estimate as any;
+  assert.ok(est.kwp > 0 && est.modules >= 4 && est.monthly_savings > 0, JSON.stringify(est));
+  assert.equal((r.body.bill as any).connection_type, 'bifasico');
+  assert.equal(files.length, 1);
+
+  const lead = await handleFatura({ action: 'lead', capture_id: r.body.capture_id, name: 'Ana', phone: '82999990000', city: 'Maceió' }, '1.1.1.1', d);
+  assert.equal(lead.status, 200);
+  const opp = tables.opportunities[0];
+  assert.equal(opp.source, 'Site - Fatura');
+  assert.equal(opp.status, 'Lead');
+  assert.equal(opp.consumption_kwh, 820);
+  assert.equal(tables.bill_captures[0].opportunity_id, opp.id);
+  assert.equal(tables.bill_captures[0].status, 'lead');
+
+  const again = await handleFatura({ action: 'lead', capture_id: r.body.capture_id, name: 'Ana', phone: '82999990000', city: 'Maceió' }, '1.1.1.1', d);
+  assert.equal(again.status, 410); // captura usada uma vez só
+});
+
+test('manual: consumo digitado vira "Site - Consumo"; consumo absurdo é recusado', async () => {
+  const { deps: d, tables, files } = deps();
+  assert.equal((await handleFatura({ action: 'manual', consent: true, consumption_kwh: '5' }, 'ip', d)).status, 400);
+  const r = await handleFatura({ action: 'manual', consent: true, consumption_kwh: '650', amount_brl: '720,50' }, 'ip', d);
+  assert.equal(r.status, 200);
+  assert.equal((r.body.bill as any).amount_brl, 720.5);
+  await handleFatura({ action: 'lead', capture_id: r.body.capture_id, name: 'Bia', phone: '82988887777', city: 'Arapiraca' }, 'ip', d);
+  assert.equal(tables.opportunities[0].source, 'Site - Consumo');
+  assert.equal(files.length, 0);
+});
+
+test('OCR sem consumo legível → 422 e nada gravado', async () => {
+  const { deps: d, tables } = deps({ ocr: async () => ({ consumption_kwh: 0 }) });
+  const r = await handleFatura({ action: 'ler', file: PDF, mimeType: 'application/pdf', consent: true }, 'ip', d);
+  assert.equal(r.status, 422);
+  assert.equal(tables.bill_captures.length, 0);
+});
+
+test('rate limit por IP: 9ª captura em 15 min é bloqueada', async () => {
+  const { deps: d } = deps();
+  for (let i = 0; i < 8; i++) assert.equal((await handleFatura({ action: 'manual', consent: true, consumption_kwh: 500 }, '9.9.9.9', d)).status, 200);
+  assert.equal((await handleFatura({ action: 'manual', consent: true, consumption_kwh: 500 }, '9.9.9.9', d)).status, 429);
+  assert.equal((await handleFatura({ action: 'manual', consent: true, consumption_kwh: 500 }, '8.8.8.8', d)).status, 200);
+});
+
+test('honeypot responde ok sem gravar; falha no CRM devolve a captura', async () => {
+  const { deps: d, tables } = deps({ failOpportunity: true });
+  assert.equal((await handleFatura({ action: 'lead', website: 'x', name: 'Bot', phone: '82999990000', city: 'X' }, 'ip', d)).status, 200);
+  const r = await handleFatura({ action: 'manual', consent: true, consumption_kwh: 500 }, 'ip', d);
+  const lead = await handleFatura({ action: 'lead', capture_id: r.body.capture_id, name: 'Ana', phone: '82999990000', city: 'Maceió' }, 'ip', d);
+  assert.equal(lead.status, 500);
+  assert.equal(tables.bill_captures[0].status, 'lida');
+});
