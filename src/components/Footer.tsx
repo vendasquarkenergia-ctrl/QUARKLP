@@ -1,3 +1,6 @@
+import { clearConsent } from '../lib/consent';
+import { envIds } from '../lib/tracking';
+
 const links = [
   { href: '/', label: 'Início' },
   { href: '/energia-solar-residencial-maceio', label: 'Energia solar residencial em Maceió' },
@@ -8,6 +11,13 @@ const links = [
 ];
 
 export default function Footer() {
+  const { ga4, meta } = envIds();
+  // trocar a escolha: apaga a salva e recarrega, o que também para a medição
+  const reopen = () => {
+    clearConsent();
+    window.location.reload();
+  };
+
   return (
     <footer className="mt-auto border-t border-white/[0.08] bg-quark-darker">
       <div className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-12">
@@ -26,6 +36,15 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
+        {(ga4 || meta) && (
+          <button
+            type="button"
+            onClick={reopen}
+            className="mt-2 inline-flex min-h-11 cursor-pointer items-center py-2 text-sm text-ink-200 underline transition-colors hover:text-quark-lima focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-quark-lima"
+          >
+            Preferências de cookies
+          </button>
+        )}
       </div>
     </footer>
   );

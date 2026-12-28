@@ -23,6 +23,7 @@ export default function MaintenanceHero() {
         </p>
 
         <button
+          data-cta-topo
           onClick={() => document.getElementById('maintenance-form')?.scrollIntoView()}
           className="motion-safe:animate-rise group flex items-center justify-center gap-3 w-full sm:w-auto px-10 py-5 font-semibold text-base md:text-lg rounded-xl bg-quark-lima text-black hover:brightness-105 transition cursor-pointer"
         >

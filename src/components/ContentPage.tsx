@@ -151,7 +151,7 @@ export default function ContentPage({ copy }: { copy: ArticleCopy }) {
           <p className="mb-8 text-base leading-relaxed text-ink-200 md:text-lg">
             <Inline text={copy.lead} />
           </p>
-          <a href={copy.primaryCta.href} className={ctaPrimary}>
+          <a data-cta-topo href={copy.primaryCta.href} className={ctaPrimary}>
             {copy.primaryCta.label}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>

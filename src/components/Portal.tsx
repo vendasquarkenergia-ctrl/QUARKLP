@@ -97,6 +97,7 @@ export default function Portal() {
           </p>
 
           <div
+            data-cta-topo
             className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
             <a 

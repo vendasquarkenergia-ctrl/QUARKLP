@@ -32,6 +32,7 @@ export default function Hero() {
           <div className="motion-safe:animate-rise flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <a
               href="#fatura"
+              data-cta-topo
               className="group inline-flex items-center justify-center gap-2 h-12 px-6 rounded-[10px] bg-quark-lima text-black font-medium text-base hover:brightness-105 active:scale-[0.98] transition-[filter,transform]"
             >
               Ver quanto eu economizo

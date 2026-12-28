@@ -253,8 +253,8 @@ export default function BillSimulator() {
                   ) : (
                     <a
                       href={whatsappUrl(est
-                        ? `Olá! Sou ${form.name}, de ${form.city}. Fiz a simulação no site: consumo de ${int(bill.consumption_kwh)} kWh/mês e sistema indicado de ${int(est.kwp)} kWp. Quero a proposta.`
-                        : `Olá! Sou ${form.name}, de ${form.city}. Enviei meu consumo no site: ${int(bill.consumption_kwh)} kWh/mês. Minha conta precisa de uma análise própria e quero falar com a equipe.`)}
+                        ? `Olá! Fiz a simulação no site: consumo de ${int(bill.consumption_kwh)} kWh/mês e sistema indicado de ${int(est.kwp)} kWp. Quero a proposta.`
+                        : `Olá! Enviei meu consumo no site: ${int(bill.consumption_kwh)} kWh/mês. Minha conta precisa de uma análise própria e quero falar com a equipe.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={primary}
