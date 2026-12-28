@@ -13,9 +13,11 @@ Extraia só estes campos e responda com JSON puro:
   "tariff_rate": tarifa de energia com impostos em R$/kWh (número, ex: 0.98), ou null,
   "utility_company": nome da distribuidora,
   "consumer_class": classe/subclasse como impressa (ex: "B1 Residencial", "B3 Comercial", "A4"),
+  "tariff_group": "A" se o subgrupo for A1, A2, A3, A3a, A4 ou AS, ou se houver demanda contratada ou medida em kW, ou se for optante B; "B" se for B1 a B4 sem esses sinais; "" se não der para saber,
   "connection_type": "monofasico", "bifasico" ou "trifasico" (tipo de fornecimento), ou "" se não constar,
   "reference_month": mês de referência no formato MM/AAAA
 }
+No grupo A, consumption_kwh é a soma do consumo de ponta e fora de ponta.
 Se não for uma fatura de energia ou o consumo não estiver legível, use consumption_kwh = 0.`;
 
 export function geminiOcr(apiKey: string, model = process.env.GEMINI_MODEL || 'gemini-3.8-flash') {

@@ -77,6 +77,12 @@ async function rateLimited(db: any, ipHash: string, now: Date) {
   return (ip.count ?? 0) >= PER_IP_15MIN || (all.count ?? 0) >= GLOBAL_PER_HOUR;
 }
 
+/** Classe de Grupo A (média/alta tensão) ou optante B. Vazia ou desconhecida não conta. */
+function isGroupAClass(consumerClass: string) {
+  const c = consumerClass.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().trim();
+  return /\b(A1|A2|A3A|A3|A4)\b/.test(c) || /^AS\b/.test(c) || /\bGRUPO A\b/.test(c) || (/OPTANTE/.test(c) && !/BRANCA/.test(c));
+}
+
 async function estimateFor(db: any, bill: Bill) {
   const { data: c } = await db.rpc('get_public_company');
   const company = (c ?? {}) as Record<string, unknown>;
@@ -91,7 +97,7 @@ async function estimateFor(db: any, bill: Bill) {
     fioBTariff: opt(company.fioBTariff),
     publicLighting: opt(company.publicLighting),
   });
-  return {
+  const estimate = {
     kwp: Math.round(e.kwp * 100) / 100,
     modules: e.modules,
     area_m2: e.areaM2,
@@ -100,6 +106,7 @@ async function estimateFor(db: any, bill: Bill) {
     bill_after: Math.round(e.billAfter),
     monthly_savings: Math.round(e.monthlySavings),
   };
+  return { estimate, rawKwp: e.kwp };
 }
 
 /** action=ler: lê a fatura. action=manual: consumo digitado. Os dois devolvem capture_id + estimativa. */
@@ -108,6 +115,7 @@ async function startCapture(body: Record<string, unknown>, ip: string, { db, ocr
   const manual = body.action === 'manual';
   let file: { buffer: Buffer; ext: string } | undefined;
   let bill: Bill;
+  let groupA = false;
 
   if (manual) {
     const consumption = num(body.consumption_kwh, 30, 100_000);
@@ -143,10 +151,13 @@ async function startCapture(body: Record<string, unknown>, ip: string, { db, ocr
       connection_type: connectionOf(parsed.connection_type),
       reference_month: clean(parsed.reference_month, 10),
     };
+    groupA = clean(parsed.tariff_group, 5).toUpperCase() === 'A' || isGroupAClass(bill.consumer_class);
   }
 
   const id = randomUUID();
-  const estimate = await estimateFor(db, bill!);
+  const { estimate, rawKwp } = await estimateFor(db, bill!);
+  // Fora da baixa tensão (ou porte grande) não mostramos número: vai para atendimento.
+  const specialist = manual && body.has_demand === true ? 'demanda_informada' : groupA ? 'grupo_a' : rawKwp > 75 ? 'acima_75kwp' : null;
   let filePath: string | null = null;
   if (file) {
     filePath = `${id}.${file.ext}`;
@@ -169,7 +180,7 @@ async function startCapture(body: Record<string, unknown>, ip: string, { db, ocr
     reference_month: bill!.reference_month || null,
     file_path: filePath,
     file_mime: filePath ? String(body.mimeType) : null,
-    estimate,
+    estimate: specialist ? { specialist } : estimate,
     consent_at: now().toISOString(),
     ip_hash: ipHash,
   });
@@ -179,7 +190,8 @@ async function startCapture(body: Record<string, unknown>, ip: string, { db, ocr
     return fail(500, 'Não conseguimos processar agora. Tente de novo.');
   }
   // Nome, CPF e nº de instalação da fatura nem são pedidos ao OCR: só o que a simulação usa volta ao navegador.
-  return { status: 200, body: { success: true, capture_id: id, bill: bill!, estimate } };
+  const result = specialist ? { estimate: null, specialist } : { estimate };
+  return { status: 200, body: { success: true, capture_id: id, bill: bill!, ...result } };
 }
 
 const brl = (n: number | null | undefined) => (n == null ? '—' : `R$ ${Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
@@ -209,7 +221,9 @@ async function createLead(body: Record<string, unknown>, { db, now = () => new D
   const notes = [
     c.mode === 'fatura' ? 'Lead do site: enviou a conta de luz.' : 'Lead do site: digitou o consumo.',
     `Conta: ${c.utility_company || 'distribuidora não informada'} · classe ${c.consumer_class || '—'} · ref. ${c.reference_month || '—'} · ${brl(c.amount_brl)} · ${c.consumption_kwh} kWh/mês`,
-    `Estimativa mostrada: ${est.kwp ?? '—'} kWp · ${est.modules ?? '—'} módulos · economia ~${brl(est.monthly_savings)}/mês`,
+    est.specialist
+      ? 'Sem estimativa no site (média/alta tensão ou porte grande). Atender manualmente.'
+      : `Estimativa mostrada: ${est.kwp ?? '—'} kWp · ${est.modules ?? '—'} módulos · economia ~${brl(est.monthly_savings)}/mês`,
     c.file_path ? 'Fatura anexada: ver aba Faturas do site.' : '',
     `Consentimento LGPD: ${c.consent_at}`,
   ].filter(Boolean).join('\n');
