@@ -52,7 +52,11 @@ export default async function handler(req: Req, res: Res) {
   }
   const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || 'desconhecido';
   try {
-    const r = await handleFatura(req.body, ip, { db: serviceDb(), ocr: geminiOcr(process.env.GEMINI_API_KEY) });
+    const r = await handleFatura(req.body, ip, {
+      db: serviceDb(),
+      ocr: geminiOcr(process.env.GEMINI_API_KEY),
+      ipSecret: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    });
     res.status(r.status).json(r.body);
   } catch (err) {
     console.error('[fatura] erro inesperado:', (err as Error).message);

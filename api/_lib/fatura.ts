@@ -1,6 +1,6 @@
 // Captura pela conta de luz: o visitante envia foto/PDF da fatura (ou digita o consumo), vê a estimativa e vira lead no CRM.
 // Endpoint público por design: validação, limites e rate limit ficam aqui; service role só no servidor.
-import { createHash, randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { quickEstimate } from './quick-estimate.js';
 
 export const MAX_BYTES = 3 * 1024 * 1024; // limite de corpo da Vercel é 4,5 MB e o base64 cresce 33%
@@ -31,6 +31,8 @@ export interface Deps {
   // Cliente Supabase com service role (tipado solto: só usamos uma fatia da API).
   db: any;
   ocr: (base64: string, mimeType: string) => Promise<Record<string, unknown>>;
+  /** Segredo do servidor usado para guardar o IP só como HMAC. */
+  ipSecret: string;
   now?: () => Date;
 }
 
@@ -66,7 +68,9 @@ export function validateContact(body: Record<string, unknown>) {
   return { name, phone, city };
 }
 
-export const hashIp = (ip: string) => createHash('sha256').update(`quark-fatura:${ip}`).digest('hex');
+/** HMAC do IP: sem o segredo do servidor não dá para descobrir o IP testando um a um. A chave é derivada, o segredo não é usado direto. */
+export const hashIp = (ip: string, secret: string) =>
+  createHmac('sha256', createHmac('sha256', secret).update('quark-fatura:ip').digest()).update(ip).digest('hex');
 
 async function rateLimited(db: any, ipHash: string, now: Date) {
   const since = (ms: number) => new Date(now.getTime() - ms).toISOString();
@@ -110,7 +114,7 @@ async function estimateFor(db: any, bill: Bill) {
 }
 
 /** action=ler: lê a fatura. action=manual: consumo digitado. Os dois devolvem capture_id + estimativa. */
-async function startCapture(body: Record<string, unknown>, ip: string, { db, ocr, now = () => new Date() }: Deps): Promise<Result> {
+async function startCapture(body: Record<string, unknown>, ip: string, { db, ocr, ipSecret, now = () => new Date() }: Deps): Promise<Result> {
   if (body.consent !== true) return fail(400, 'É preciso autorizar o uso dos dados para a simulação.');
   const manual = body.action === 'manual';
   let file: { buffer: Buffer; ext: string } | undefined;
@@ -129,7 +133,7 @@ async function startCapture(body: Record<string, unknown>, ip: string, { db, ocr
     file = decoded;
   }
 
-  const ipHash = hashIp(ip);
+  const ipHash = hashIp(ip, ipSecret);
   if (await rateLimited(db, ipHash, now())) return fail(429, 'Muitas tentativas. Tente de novo em alguns minutos.');
 
   if (file) {

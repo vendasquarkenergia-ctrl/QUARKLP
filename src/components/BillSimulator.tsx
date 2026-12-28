@@ -151,7 +151,7 @@ export default function BillSimulator() {
                   <label className="flex items-start gap-3 text-sm md:text-base text-ink-300 leading-snug mb-6 cursor-pointer">
                     <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#D1E151]" />
                     <span>
-                      Autorizo a Quark Energia a usar os dados da minha conta de luz para esta simulação e a guardá-los, com acesso restrito à equipe, para preparar minha proposta, conforme a LGPD.
+                      Autorizo a Quark Energia a usar os dados da minha conta de luz para esta simulação e a guardá-los, com acesso restrito à equipe, para preparar minha proposta, conforme a LGPD. A conta é lida por inteligência artificial do Google.
                     </span>
                   </label>
                   {!consent && <p className="-mt-3 mb-5 text-sm text-quark-lima">Marque a autorização para liberar a simulação.</p>}

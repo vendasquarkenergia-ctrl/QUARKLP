@@ -1,7 +1,7 @@
 // Rodar: npm test (node --test, OCR e Supabase falsos em memória, sem rede)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeBill, handleFatura, validateContact, type Deps } from './fatura.ts';
+import { decodeBill, handleFatura, hashIp, validateContact, type Deps } from './fatura.ts';
 
 const PDF = Buffer.from('%PDF-1.4 fatura').toString('base64');
 const OCR_OK = { consumption_kwh: 820, amount_brl: 901.5, tariff_rate: 1.02, utility_company: 'Equatorial Alagoas', consumer_class: 'B1 Residencial', connection_type: 'Bifásico', reference_month: '10/2026' };
@@ -47,7 +47,7 @@ function fakeDb({ failOpportunity = false } = {}) {
 
 const deps = (over: Partial<Deps> & { failOpportunity?: boolean } = {}) => {
   const f = fakeDb({ failOpportunity: over.failOpportunity });
-  return { ...f, deps: { db: f.db, ocr: over.ocr ?? (async () => OCR_OK) } as Deps };
+  return { ...f, deps: { db: f.db, ocr: over.ocr ?? (async () => OCR_OK), ipSecret: 'segredo-de-teste' } as Deps };
 };
 
 test('decodeBill confere assinatura, tipo e tamanho', () => {
@@ -171,4 +171,14 @@ test('manual com demanda: sem número, lead no CRM sem system_power e um só no 
   assert.deepEqual([opp.source, opp.status], ['Site - Consumo', 'Lead']);
   assert.match(opp.notes, /Sem estimativa no site \(média\/alta tensão ou porte grande\)\. Atender manualmente\./);
   assert.doesNotMatch(opp.notes, /Estimativa mostrada/);
+});
+
+test('o IP é guardado como HMAC: muda com o segredo e o limite continua por IP', async () => {
+  assert.match(hashIp('1.2.3.4', 'a'), /^[0-9a-f]{64}$/);
+  assert.equal(hashIp('1.2.3.4', 'a'), hashIp('1.2.3.4', 'a'));
+  assert.notEqual(hashIp('1.2.3.4', 'a'), hashIp('1.2.3.4', 'b'));
+  assert.notEqual(hashIp('1.2.3.4', 'a'), hashIp('1.2.3.5', 'a'));
+  const { deps: d, tables } = deps();
+  await handleFatura({ action: 'manual', consent: true, consumption_kwh: 500 }, '1.2.3.4', d);
+  assert.equal(tables.bill_captures[0].ip_hash, hashIp('1.2.3.4', 'segredo-de-teste'));
 });
