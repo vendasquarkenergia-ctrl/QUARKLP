@@ -64,8 +64,8 @@ export default function BillSimulator() {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [manual, setManual] = useState({ consumption: '', amount: '' });
-  const [result, setResult] = useState<{ capture_id: string; bill: Bill; estimate: Estimate } | null>(null);
+  const [manual, setManual] = useState({ consumption: '', amount: '', demand: false });
+  const [result, setResult] = useState<{ capture_id: string; bill: Bill; estimate: Estimate | null } | null>(null);
   const [form, setForm] = useState({ name: '', phone: '', city: '', website: '' });
 
   // foco no passo novo, só depois que a pessoa navegou (nunca ao abrir a página)
@@ -108,7 +108,7 @@ export default function BillSimulator() {
 
   const submitManual = (e: React.FormEvent) => {
     e.preventDefault();
-    start({ action: 'manual', consumption_kwh: toNumber(manual.consumption), amount_brl: manual.amount ? toNumber(manual.amount) : null });
+    start({ action: 'manual', consumption_kwh: toNumber(manual.consumption), amount_brl: manual.amount ? toNumber(manual.amount) : null, has_demand: manual.demand });
   };
 
   const submitLead = async (e: React.FormEvent) => {
@@ -187,6 +187,10 @@ export default function BillSimulator() {
                     <span className="text-ink-300">Valor da conta (R$) <span className="text-ink-500">opcional</span></span>
                     <input inputMode="decimal" placeholder="Ex.: 720,00" value={manual.amount} onChange={(e) => setManual({ ...manual, amount: e.target.value.replace(/[^\d.,]/g, '') })} className={field} />
                   </label>
+                  <label className="flex items-center gap-3 min-h-11 text-ink-300 leading-snug cursor-pointer">
+                    <input type="checkbox" checked={manual.demand} onChange={(e) => setManual({ ...manual, demand: e.target.checked })} className="h-5 w-5 shrink-0 accent-[#D1E151]" />
+                    <span>Minha conta tem demanda contratada (média ou alta tensão)</span>
+                  </label>
                   <div className="flex gap-3">
                     <button type="button" onClick={() => go('inicio')} className="px-5 rounded-xl border border-white/10 text-ink-300 hover:bg-white/[0.04] cursor-pointer" aria-label="Voltar">
                       <ArrowLeft className="w-5 h-5" />
@@ -198,37 +202,48 @@ export default function BillSimulator() {
                 </form>
               )}
 
-              {(step === 'resultado' || step === 'pronto') && est && bill && (
+              {(step === 'resultado' || step === 'pronto') && bill && (
                 <div className="grid gap-6">
                   {step === 'pronto' && (
                     <div className="flex items-center gap-3 text-quark-lima">
                       <CheckCircle2 className="w-7 h-7 shrink-0" />
-                      <p className="text-lg md:text-xl font-medium">Recebemos seus dados. Um especialista vai te chamar no WhatsApp com a proposta.</p>
+                      <p className="text-lg md:text-xl font-medium">{est ? 'Recebemos seus dados. Um especialista vai te chamar no WhatsApp com a proposta.' : 'Recebemos seus dados. Nossa equipe vai te chamar no WhatsApp.'}</p>
                     </div>
                   )}
+                  {est ? (
                   <div className="rounded-xl bg-quark-lima/10 border border-quark-lima/20 p-6 text-center">
                     <p className="text-sm text-ink-300">Economia estimada por mês</p>
                     <p className="font-mono tabular-nums text-5xl md:text-6xl font-medium tracking-[-0.03em] text-quark-lima mt-2">{brl(est.monthly_savings)}</p>
                     <p className="text-ink-400 mt-2">conta de {brl(est.bill_before)} para cerca de {brl(est.bill_after)}</p>
                     <p className="text-xs text-ink-500 mt-3">Na baixa tensão, continuam na sua conta a iluminação pública (CIP) e a energia: o que os créditos não cobrirem mais o Fio B, ou o custo de disponibilidade (taxa mínima), o que for maior.</p>
                   </div>
+                  ) : (
+                    <div className="rounded-xl bg-quark-lima/10 border border-quark-lima/20 p-6 text-center">
+                      <h3 className="text-xl md:text-2xl font-medium text-quark-lima">Sua conta precisa de uma análise própria</h3>
+                      <p className="text-ink-300 mt-3">Esta simulação foi feita para contas de baixa tensão. Para o seu caso, não mostramos um número. Deixe seu contato para a nossa equipe falar com você.</p>
+                    </div>
+                  )}
                   <div className="grid sm:grid-cols-2 gap-3">
                     <Info icon={<Zap />} title={`${int(bill.consumption_kwh)} kWh/mês`} sub={`Consumo${bill.reference_month ? ` · ref. ${bill.reference_month}` : ''}`} />
                     {bill.amount_brl != null && <Info icon={<Receipt />} title={brl(bill.amount_brl)} sub="Valor da conta" />}
                     {bill.utility_company && <Info icon={<Building2 />} title={bill.utility_company} sub={bill.consumer_class ? `Classe ${bill.consumer_class}` : 'Distribuidora'} />}
-                    <Info icon={<Sun />} title={`${int(est.kwp)} kWp · ${est.modules} módulos`} sub={`Sistema indicado · cerca de ${est.area_m2} m²`} />
-                    <Info icon={<Gauge />} title={`${int(est.generation_kwh)} kWh/mês`} sub="Geração estimada" />
+                    {est && (
+                      <>
+                        <Info icon={<Sun />} title={`${int(est.kwp)} kWp · ${est.modules} módulos`} sub={`Sistema indicado · cerca de ${est.area_m2} m²`} />
+                        <Info icon={<Gauge />} title={`${int(est.generation_kwh)} kWh/mês`} sub="Geração estimada" />
+                      </>
+                    )}
                   </div>
 
                   {step === 'resultado' ? (
                     <form onSubmit={submitLead} className="grid gap-3">
-                      <p className="text-lg font-medium mt-2">Receba a proposta completa no WhatsApp</p>
+                      <p className="text-lg font-medium mt-2">{est ? 'Receba a proposta completa no WhatsApp' : 'Fale com a Quark pelo WhatsApp'}</p>
                       <input required minLength={2} autoComplete="name" placeholder="Seu nome" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={field} />
                       <input required type="tel" inputMode="tel" autoComplete="tel" placeholder="WhatsApp com DDD" value={form.phone} onChange={(e) => setForm({ ...form, phone: formatPhone(e.target.value) })} className={field} />
                       <input required minLength={2} autoComplete="address-level2" placeholder="Sua cidade" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={field} />
                       <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
                       <button type="submit" disabled={busy} className={primary}>
-                        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : null} Quero minha proposta
+                        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : null} {est ? 'Quero minha proposta' : 'Quero falar com a equipe'}
                       </button>
                       <p className="flex items-center justify-center gap-1.5 text-sm text-ink-500">
                         <Lock className="w-4 h-4" /> Seus dados são usados para esta simulação e para preparar a sua proposta.
@@ -236,7 +251,9 @@ export default function BillSimulator() {
                     </form>
                   ) : (
                     <a
-                      href={whatsappUrl(`Olá! Sou ${form.name}, de ${form.city}. Fiz a simulação no site: consumo de ${int(bill.consumption_kwh)} kWh/mês e sistema indicado de ${int(est.kwp)} kWp. Quero a proposta.`)}
+                      href={whatsappUrl(est
+                        ? `Olá! Sou ${form.name}, de ${form.city}. Fiz a simulação no site: consumo de ${int(bill.consumption_kwh)} kWh/mês e sistema indicado de ${int(est.kwp)} kWp. Quero a proposta.`
+                        : `Olá! Sou ${form.name}, de ${form.city}. Enviei meu consumo no site: ${int(bill.consumption_kwh)} kWh/mês. Minha conta precisa de uma análise própria e quero falar com a equipe.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={primary}

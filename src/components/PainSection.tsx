@@ -105,7 +105,7 @@ export default function PainSection({ isUnlocked = true, initialBill = 500 }: Pa
                         Equivalente a <span className="font-mono tabular-nums text-white">{formatCurrency(result.solarMonthlyAvg)}/mês</span>
                       </p>
                       <p className="text-xs text-ink-400 font-sans leading-tight mt-1">
-                        O custo de disponibilidade (taxa mínima), a iluminação pública (CIP) e o Fio B continuam na conta. Não inclui o investimento no sistema.
+                        Na baixa tensão, ficam a iluminação pública e o maior valor entre a taxa mínima e a energia não compensada com Fio B. Sem o investimento no sistema.
                       </p>
                     </div>
                   </div>
@@ -119,7 +119,7 @@ export default function PainSection({ isUnlocked = true, initialBill = 500 }: Pa
                       {formatCurrency(result.savings)}
                     </div>
                     <p className="relative z-10 text-xs text-ink-400 font-sans leading-relaxed">
-                      Estimativa de diferença na conta de luz em {plural(years)}
+                      Estimativa da diferença na conta de luz em {plural(years)}. Considera o Fio B subindo até 90% em 2028 e, a partir de 2029, 100% (a ANEEL ainda não definiu a regra).
                     </p>
                   </div>
                 </div>
