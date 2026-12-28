@@ -237,7 +237,7 @@ export default function BillSimulator() {
                     </form>
                   ) : (
                     <a
-                      href={whatsappUrl(`Olá! Sou ${form.name}, de ${form.city}. Fiz a simulação no site: consumo de ${int(bill.consumption_kwh)} kWh/mês e sistema indicado de ${int(est.kwp)} kWp. Quero a proposta.`)}
+                      href={whatsappUrl(`Olá! Fiz a simulação no site: consumo de ${int(bill.consumption_kwh)} kWh/mês e sistema indicado de ${int(est.kwp)} kWp. Quero a proposta.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={primary}
