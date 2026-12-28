@@ -17,9 +17,9 @@ export default function WhatsAppButton({ page }: { page: Page }) {
   useEffect(() => {
     const inside = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? inside.add(e.target) : inside.delete(e.target)));
+      entries.forEach((e) => (e.isIntersecting && e.intersectionRect.height > 0 ? inside.add(e.target) : inside.delete(e.target)));
       setCovered(inside.size > 0);
-    }, { rootMargin: `-${window.innerHeight - 96}px 0px 0px 0px` });
+    }, { rootMargin: `-${window.innerHeight - 96}px 0px 0px 0px`, threshold: [0, 0.001] });
     document.querySelectorAll('#fatura, #wizard-form, #maintenance-form').forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [page]);
